@@ -7,3 +7,9 @@ settings:
 importers:
 
   .: {}
+
+  packages/astro: {}
+
+  packages/sanity: {}
+
+  packages/shared: {}
