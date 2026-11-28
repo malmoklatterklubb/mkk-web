@@ -60,7 +60,7 @@ Run commands from the workspace root:
 | `pnpm --filter @mkk-web/astro format` | Format all files with Prettier          |
 | `pnpm --filter @mkk-web/astro lint` | Lint `src/` with ESLint                 |
 | `pnpm --filter @mkk-web/astro test` | Run all tests (unit + e2e)              |
-| `pnpm --filter @mkk-web/astro deploy` | Deploy the Cloudflare Worker             |
+| `pnpm --filter @mkk-web/astro run deploy` | Deploy the Cloudflare Worker         |
 
 ---
 
