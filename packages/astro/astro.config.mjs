@@ -1,26 +1,21 @@
 /* eslint-disable no-undef */
 import { defineConfig, envField } from "astro/config";
 import sanity from "@sanity/astro";
-import dotenv from "dotenv";
-import netlify from "@astrojs/netlify";
+import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import { loadEnv } from "vite";
 
-// Load environment variables from local .env file into process.env
-dotenv.config();
-
-// These variables are needed before Astro is initialized and sets up the runtime
-// environment variables so we need to access them directly from process.env
-const { SANITY_DATASET = "production", SANITY_TOKEN } = process.env;
-
-// Throw if no sanity token is found
-if (!SANITY_TOKEN) {
-  throw new Error("SANITY_TOKEN is not set in the environment variables");
-}
+const { SANITY_DATASET = "production", SANITY_TOKEN } = loadEnv(
+  process.env.NODE_ENV ?? "development",
+  process.cwd(),
+  "",
+);
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://malmoklatterklubb.se",
+  output: "server",
 
   integrations: [
     sanity({
@@ -28,7 +23,7 @@ export default defineConfig({
       dataset: SANITY_DATASET,
       apiVersion: "2026-03-22",
       useCdn: false,
-      token: SANITY_TOKEN,
+      ...(SANITY_TOKEN ? { token: SANITY_TOKEN } : {}),
     }),
     mdx(),
     sitemap({
@@ -36,17 +31,12 @@ export default defineConfig({
     }),
   ],
 
-  adapter: netlify(),
+  adapter: cloudflare({
+    imageService: "passthrough",
+  }),
 
   image: {
     domains: ["cdn.sanity.io"],
-  },
-
-  server: {
-    allowedHosts: [
-      "mkk-staging.netlify.app",
-      "devserver-main--mkk-astro.netlify.app",
-    ],
   },
 
   env: {

@@ -20,3 +20,15 @@ Install dependencies with `pnpm install`.
 | `pnpm dev:frontend` | Start only the Astro frontend. |
 | `pnpm dev:backend` | Start only the Sanity Studio. |
 | `pnpm --filter @mkk-web/structurizr dev` | Start the local Structurizr editor at `http://localhost:8080/`. |
+
+## Deployment
+
+GitHub Actions runs CI for pull requests to `main`. Changes merged into `main` deploy `@mkk-web/astro` to Cloudflare Workers and `@mkk-web/sanity` to Sanity Studio when their respective package paths change.
+
+Configure these GitHub Actions secrets before merging deployment changes:
+
+| Secret | Purpose |
+| --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account that owns the `mkk-astro` Worker. |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare Workers deployment token. |
+| `SANITY_DEPLOY_TOKEN` | Sanity Studio deployment token. |

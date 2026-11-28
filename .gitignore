@@ -146,6 +146,8 @@ vite.config.ts.timestamp-*
 .astro/
 .sanity/
 .netlify/
+.wrangler/
+.dev.vars
 test-results/
 playwright-report/
 blob-report/

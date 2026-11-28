@@ -32,7 +32,7 @@ workspace "MKK - Target architecture" "Target architecture for the MKK website a
         membership = softwareSystem "Membership management" "Member registration, pricing and club administration." {
             tags "External System"
         }
-        netlify = softwareSystem "Netlify" "Managed hosting, builds, deploy hooks and forms." {
+        cloudflare = softwareSystem "Cloudflare" "Managed Workers hosting and deployment." {
             tags "External System"
         }
 
@@ -55,23 +55,22 @@ workspace "MKK - Target architecture" "Target architecture for the MKK website a
         website -> calendar "Fetches schedules" "API"
         website -> membership "Registration and statistics" "HTTPS / API"
         website -> mailerlite "Provides event feed" "RSS"
-        website -> netlify "Hosted and deployed via" "HTTPS / deploy hook"
+        website -> cloudflare "Hosted and deployed via" "HTTPS / Wrangler"
 
         visitor -> frontend "Browses" "HTTPS"
         editor -> studio "Edits and publishes" "HTTPS"
         developer -> frontend "Maintains code and design"
         developer -> studio "Maintains schemas and deployment"
-        developer -> netlify "Configures builds and deployment"
+        developer -> cloudflare "Configures Workers deployment"
         studio -> contentLake "Reads and writes content" "API"
-        studio -> netlify "Triggers website rebuild" "Deploy hook"
-        netlify -> contentLake "Fetches site content (build time)" "API"
-        netlify -> membership "Fetches statistics (build time, optional)" "API"
-        netlify -> frontend "Builds and hosts" "HTTPS"
+        cloudflare -> contentLake "Fetches site content (runtime)" "API"
+        cloudflare -> membership "Fetches statistics (runtime, optional)" "API"
+        cloudflare -> frontend "Hosts" "HTTPS"
         frontend -> fienta "Fetches events (runtime)" "API"
         frontend -> calendar "Fetches schedules (runtime)" "API"
         frontend -> membership "Embeds or redirects to registration" "HTTPS"
-        frontend -> netlify "Submits contact forms" "Netlify Forms"
-        netlify -> volunteer "Contact form submissions" "Email"
+        frontend -> cloudflare "Submits contact forms" "Workers endpoint"
+        cloudflare -> volunteer "Contact form submissions" "Email"
         frontend -> rss "Provides event data"
         rss -> mailerlite "Upcoming events" "RSS"
     }

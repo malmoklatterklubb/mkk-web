@@ -43,7 +43,7 @@ The repository is maintained by **IT-gruppen** (The IT Group).
 
 Astro looks for `.astro` or `.mdx` files in `src/pages/`. Each file is exposed as a route based on its file name. Pages under `src/pages/partials/` are excluded from the sitemap.
 
-Static assets go in `public/`. Images served from Sanity's CDN (`cdn.sanity.io`) are handled by Astro's image optimization pipeline.
+Static assets go in `public/`. Images served from Sanity's CDN (`cdn.sanity.io`) are served directly by Cloudflare Workers.
 
 ---
 
@@ -60,21 +60,37 @@ Run commands from the workspace root:
 | `pnpm --filter @mkk-web/astro format` | Format all files with Prettier          |
 | `pnpm --filter @mkk-web/astro lint` | Lint `src/` with ESLint                 |
 | `pnpm --filter @mkk-web/astro test` | Run all tests (unit + e2e)              |
+| `pnpm --filter @mkk-web/astro deploy` | Deploy the Cloudflare Worker             |
 
 ---
 
 ## ⚙️ Environment Variables
 
-Create a local `.env` file and fill in the required values before running the project locally.
+Create a local `.env` file to configure Sanity and optional client integrations.
 
 | Variable                  | Required | Description                                      |
 | :------------------------ | :------- | :----------------------------------------------- |
-| `SANITY_TOKEN`            | ✅       | Sanity API token for fetching content             |
+| `SANITY_TOKEN`            |          | Sanity API token for authenticated content reads  |
 | `SANITY_DATASET`          |          | Sanity dataset name (defaults to `production`)    |
 | `POSTHOG_PROJECT_API_KEY` |          | PostHog project API key for analytics             |
 | `ENABLE_POSTHOG`          |          | Toggle analytics on/off (defaults to `true`)      |
 | `WEGLOT_API_KEY`          |          | Weglot API key for translation (if enabled)       |
 | `ENABLE_WEGLOT`           |          | Toggle Weglot translation on/off (defaults to `false`) |
+
+---
+
+## Deployment
+
+The site is deployed as the `mkk-astro` Cloudflare Worker. GitHub Actions deploys it after changes to this package merge into `main`.
+
+The repository requires these GitHub Actions secrets:
+
+| Secret | Description |
+| :----- | :---------- |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID that owns the Worker. |
+| `CLOUDFLARE_API_TOKEN` | Token with permission to deploy Cloudflare Workers. |
+
+Configure a route or custom domain for `mkk-astro` in Cloudflare. The GitHub deployment uses Wrangler and does not use Cloudflare Builds.
 
 ---
 
@@ -88,7 +104,7 @@ Dependencies are kept intentionally minimal. Below is a full accounting of every
 | Package | Purpose |
 | :------ | :------ |
 | `astro` | The core framework. Provides file-based routing, component islands, and builds to optimized static HTML with minimal client-side JS. |
-| `@astrojs/netlify` | Adapter that enables Astro's SSR features (server-side rendering, API routes) when deployed to Netlify. |
+| `@astrojs/cloudflare` | Adapter that enables Astro's SSR features on Cloudflare Workers. |
 | `@astrojs/mdx` | Allows `.mdx` files as pages or components — Markdown with the ability to embed Astro components. |
 | `@astrojs/sitemap` | Automatically generates a `sitemap.xml` at build time, based on all pages in the project. |
 
