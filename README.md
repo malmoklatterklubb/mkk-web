@@ -10,6 +10,18 @@ pnpm workspace for Malmö Klätterklubb's website and content tooling.
 | [`@mkk-web/sanity`](packages/sanity) | The Sanity Studio, content schemas, and migrations. |
 | [`@mkk-web/structurizr`](packages/structurizr) | Local Structurizr service and C4 architecture model. |
 
+## Architecture
+
+MKK uses a headless, serverless architecture: Astro runs on Cloudflare Workers, Sanity provides content APIs and the editorial Studio, and external services are integrated over their APIs. Headful sub-UIs, such as Fienta for event booking and administration, provide specialised workflows where a dedicated service is the better user experience.
+
+### System Context
+
+![MKK system context](packages/structurizr/images/SystemContext-dark.png)
+
+### Containers
+
+![MKK container architecture](packages/structurizr/images/Containers-dark.png)
+
 ## Development
 
 Install dependencies with `pnpm install`.
