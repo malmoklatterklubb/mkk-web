@@ -1,6 +1,43 @@
 {
   "name": "@mkk-web/sanity",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "keywords": [
+    "sanity"
+  ],
+  "license": "UNLICENSED",
+  "main": "package.json",
+  "scripts": {
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "deploy-graphql": "sanity graphql deploy",
+    "dev": "sanity dev",
+    "start": "sanity start",
+    "test": "vitest run",
+    "watch": "vitest"
+  },
+  "dependencies": {
+    "@sanity/icons": "^3.7.4",
+    "@sanity/language-filter": "5.0.23",
+    "@sanity/vision": "^6.22.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanity": "^6.22.0",
+    "sanity-plugin-internationalized-array": "5.3.7",
+    "styled-components": "^6.1.18"
+  },
+  "devDependencies": {
+    "@sanity/eslint-config-studio": "^6.0.0",
+    "@sanity/prettier-config": "^3.0.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^19.2.14",
+    "eslint": "^9.28",
+    "jsdom": "^29.0.1",
+    "prettier": "^3.5",
+    "typescript": "^5.8",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^4.1.0"
+  }
 }

@@ -141,3 +141,12 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Astro, Sanity, Netlify, and Playwright generated files
+.astro/
+.sanity/
+.netlify/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

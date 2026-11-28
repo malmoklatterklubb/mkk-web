@@ -1,10 +1,11 @@
 {
   "name": "mkk-web",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Malmö Klätterklubb website workspace",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "pnpm --parallel --filter @mkk-web/astro --filter @mkk-web/sanity dev",
+    "dev:frontend": "pnpm --filter @mkk-web/astro dev",
+    "dev:backend": "pnpm --filter @mkk-web/sanity dev"
   },
   "keywords": [],
   "author": "",
