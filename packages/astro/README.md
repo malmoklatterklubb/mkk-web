@@ -21,8 +21,8 @@ The repository is maintained by **IT-gruppen** (The IT Group).
 ### Guidelines
 
 - **Keep dependencies to a minimum.** Every dependency is a maintenance burden and a potential security surface. Before reaching for a library, consider whether it can be done with standard web APIs or native Astro/CSS features. **Do not add Tailwind or any other utility-first CSS framework** — styling is done with plain CSS and PostCSS.
-- **Motivate every dependency in your PR.** When a PR introduces a new dependency, the PR description must include an explanation of what the package does and why it is necessary. Group packages together where it makes sense (e.g. a set of ESLint plugins can share one motivation).
-- Follow the existing code style — `prettier` and `eslint` are configured and will catch most issues.
+- **Motivate every dependency in your PR.** When a PR introduces a new dependency, the PR description must include an explanation of what the package does and why it is necessary. Group related tooling packages where it makes sense.
+- Follow the existing code style. Root `oxfmt` and `oxlint` commands enforce it across the workspace.
 
 ---
 
@@ -51,16 +51,16 @@ Static assets go in `public/`. Images served from Sanity's CDN (`cdn.sanity.io`)
 
 Run commands from the workspace root:
 
-| Command                   | Action                                            |
-| :------------------------ | :------------------------------------------------ |
-| `pnpm install`            | Install workspace dependencies                    |
-| `pnpm dev:frontend`       | Start local dev server at `localhost:4321`        |
-| `pnpm --filter @mkk-web/astro build` | Build the production site to `./dist/` |
-| `pnpm --filter @mkk-web/astro preview` | Preview the production build locally    |
-| `pnpm --filter @mkk-web/astro format` | Format all files with Prettier          |
-| `pnpm --filter @mkk-web/astro lint` | Lint `src/` with ESLint                 |
-| `pnpm --filter @mkk-web/astro test` | Run all tests (unit + e2e)              |
-| `pnpm --filter @mkk-web/astro run deploy` | Deploy the Cloudflare Worker         |
+| Command                                   | Action                                     |
+| :---------------------------------------- | :----------------------------------------- |
+| `pnpm install`                            | Install workspace dependencies             |
+| `pnpm dev:frontend`                       | Start local dev server at `localhost:4321` |
+| `pnpm --filter @mkk-web/astro build`      | Build the production site to `./dist/`     |
+| `pnpm --filter @mkk-web/astro preview`    | Preview the production build locally       |
+| `pnpm format`                             | Format the workspace with Oxfmt            |
+| `pnpm lint`                               | Lint the workspace with Oxlint             |
+| `pnpm --filter @mkk-web/astro test`       | Run all tests (unit + e2e)                 |
+| `pnpm --filter @mkk-web/astro run deploy` | Deploy the Cloudflare Worker               |
 
 ---
 
@@ -68,13 +68,13 @@ Run commands from the workspace root:
 
 Create a local `.env` file to configure Sanity and optional client integrations.
 
-| Variable                  | Required | Description                                      |
-| :------------------------ | :------- | :----------------------------------------------- |
-| `SANITY_TOKEN`            |          | Sanity API token for authenticated content reads  |
-| `SANITY_DATASET`          |          | Sanity dataset name (defaults to `production`)    |
-| `POSTHOG_PROJECT_API_KEY` |          | PostHog project API key for analytics             |
-| `ENABLE_POSTHOG`          |          | Toggle analytics on/off (defaults to `true`)      |
-| `WEGLOT_API_KEY`          |          | Weglot API key for translation (if enabled)       |
+| Variable                  | Required | Description                                            |
+| :------------------------ | :------- | :----------------------------------------------------- |
+| `SANITY_TOKEN`            |          | Sanity API token for authenticated content reads       |
+| `SANITY_DATASET`          |          | Sanity dataset name (defaults to `production`)         |
+| `POSTHOG_PROJECT_API_KEY` |          | PostHog project API key for analytics                  |
+| `ENABLE_POSTHOG`          |          | Toggle analytics on/off (defaults to `true`)           |
+| `WEGLOT_API_KEY`          |          | Weglot API key for translation (if enabled)            |
 | `ENABLE_WEGLOT`           |          | Toggle Weglot translation on/off (defaults to `false`) |
 
 ---
@@ -85,10 +85,10 @@ The site is deployed as the `mkk-astro` Cloudflare Worker. GitHub Actions deploy
 
 The repository requires these GitHub Actions secrets:
 
-| Secret | Description |
-| :----- | :---------- |
-| `CLOUDFLARE_ACCOUNT_ID` | Account ID that owns the Worker. |
-| `CLOUDFLARE_API_TOKEN` | Token with permission to deploy Cloudflare Workers. |
+| Secret                  | Description                                         |
+| :---------------------- | :-------------------------------------------------- |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID that owns the Worker.                    |
+| `CLOUDFLARE_API_TOKEN`  | Token with permission to deploy Cloudflare Workers. |
 
 Configure a route or custom domain for `mkk-astro` in Cloudflare. The GitHub deployment uses Wrangler and does not use Cloudflare Builds.
 
@@ -101,23 +101,26 @@ Dependencies are kept intentionally minimal. Below is a full accounting of every
 ### Production
 
 #### Framework & deployment
-| Package | Purpose |
-| :------ | :------ |
-| `astro` | The core framework. Provides file-based routing, component islands, and builds to optimized static HTML with minimal client-side JS. |
-| `@astrojs/cloudflare` | Adapter that enables Astro's SSR features on Cloudflare Workers. |
-| `@astrojs/mdx` | Allows `.mdx` files as pages or components — Markdown with the ability to embed Astro components. |
-| `@astrojs/sitemap` | Automatically generates a `sitemap.xml` at build time, based on all pages in the project. |
+
+| Package               | Purpose                                                                                                                              |
+| :-------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `astro`               | The core framework. Provides file-based routing, component islands, and builds to optimized static HTML with minimal client-side JS. |
+| `@astrojs/cloudflare` | Adapter that enables Astro's SSR features on Cloudflare Workers.                                                                     |
+| `@astrojs/mdx`        | Allows `.mdx` files as pages or components — Markdown with the ability to embed Astro components.                                    |
+| `@astrojs/sitemap`    | Automatically generates a `sitemap.xml` at build time, based on all pages in the project.                                            |
 
 #### CMS (Sanity)
-| Package | Purpose |
-| :------ | :------ |
-| `@sanity/astro` | Official Astro integration for Sanity. Configures the Sanity client and (optionally) embeds Sanity Studio. |
-| `@sanity/client` | Low-level Sanity client for querying content via GROQ from within Astro pages and components. |
-| `astro-portabletext` | Renders Sanity's Portable Text (structured rich text) as HTML inside Astro components. |
+
+| Package              | Purpose                                                                                                    |
+| :------------------- | :--------------------------------------------------------------------------------------------------------- |
+| `@sanity/astro`      | Official Astro integration for Sanity. Configures the Sanity client and (optionally) embeds Sanity Studio. |
+| `@sanity/client`     | Low-level Sanity client for querying content via GROQ from within Astro pages and components.              |
+| `astro-portabletext` | Renders Sanity's Portable Text (structured rich text) as HTML inside Astro components.                     |
 
 #### Analytics
-| Package | Purpose |
-| :------ | :------ |
+
+| Package      | Purpose                                                                                                                              |
+| :----------- | :----------------------------------------------------------------------------------------------------------------------------------- |
 | `posthog-js` | Product analytics. Self-hostable and privacy-friendly. Used to understand how visitors navigate the site without selling their data. |
 
 ---
@@ -125,35 +128,32 @@ Dependencies are kept intentionally minimal. Below is a full accounting of every
 ### Development
 
 #### Testing
-| Package | Purpose |
-| :------ | :------ |
-| `vitest` | Fast unit test runner (Vite-native). Used for testing utility functions and pure logic. |
-| `@playwright/test` | End-to-end browser testing framework. Runs tests against a real browser to verify pages render and behave correctly. |
-| `@axe-core/playwright` | Accessibility auditing integrated into Playwright tests. Automatically flags WCAG violations. |
 
-#### Linting
-| Package | Purpose |
-| :------ | :------ |
-| `eslint` | JavaScript/TypeScript linter. Catches bugs and enforces code quality rules. |
-| `@eslint/js` | ESLint's own recommended rule set. |
-| `eslint-plugin-astro` | ESLint rules specific to `.astro` files. |
-| `@typescript-eslint/parser` | Allows ESLint to parse TypeScript syntax inside `.astro` and `.ts` files. |
+| Package                | Purpose                                                                                                              |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `vitest`               | Fast unit test runner (Vite-native). Used for testing utility functions and pure logic.                              |
+| `@playwright/test`     | End-to-end browser testing framework. Runs tests against a real browser to verify pages render and behave correctly. |
+| `@axe-core/playwright` | Accessibility auditing integrated into Playwright tests. Automatically flags WCAG violations.                        |
 
-#### Formatting
-| Package | Purpose |
-| :------ | :------ |
-| `prettier` | Opinionated code formatter. Keeps style consistent across contributors. |
-| `prettier-plugin-astro` | Extends Prettier with support for `.astro` file formatting. |
+#### Code quality
+
+| Package                | Purpose                                              |
+| :--------------------- | :--------------------------------------------------- |
+| `oxfmt`                | Root workspace formatter, including Astro files.     |
+| `oxlint`               | Root workspace linter for JavaScript and TypeScript. |
+| `@astrojs/compiler-rs` | Enables Oxfmt support for Astro files.               |
 
 #### CSS (PostCSS)
-| Package | Purpose |
-| :------ | :------ |
-| `autoprefixer` | PostCSS plugin that automatically adds vendor prefixes to CSS rules for cross-browser compatibility. |
+
+| Package                | Purpose                                                                                                                                                                                                                                                                                                                                               |
+| :--------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `autoprefixer`         | PostCSS plugin that automatically adds vendor prefixes to CSS rules for cross-browser compatibility.                                                                                                                                                                                                                                                  |
 | `postcss-custom-media` | PostCSS plugin that enables [CSS Custom Media Queries](https://drafts.csswg.org/mediaqueries-5/#custom-mq) (e.g. `@custom-media --sm (min-width: 640px)`), which are not yet universally supported natively. This, together with standard CSS custom properties, is how responsive design is handled in this project — no utility-framework required. |
 
 #### TypeScript & build tooling
-| Package | Purpose |
-| :------ | :------ |
-| `dotenv` | Loads `.env` variables into `process.env` at config time. Required because `astro.config.mjs` reads environment variables before Astro's own runtime environment is available. |
-| `@types/node` | TypeScript type definitions for Node.js built-ins. |
-| `vite-tsconfig-paths` | Lets TypeScript path aliases defined in `tsconfig.json` (e.g. `@/components/...`) work inside Vite/Astro. |
+
+| Package               | Purpose                                                                                                        |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------- |
+| `@types/node`         | TypeScript type definitions for Node.js built-ins.                                                             |
+| `vite`                | Provides `loadEnv()` for Astro configuration and the build toolchain.                                          |
+| `vite-tsconfig-paths` | Lets TypeScript path aliases defined in `tsconfig.json` (e.g. `@/components/...`) work inside Vite and Vitest. |

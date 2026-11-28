@@ -2,14 +2,23 @@
   "name": "mkk-web",
   "version": "1.0.0",
   "description": "Malmö Klätterklubb website workspace",
+  "keywords": [],
+  "license": "ISC",
+  "author": "",
   "scripts": {
     "dev": "pnpm --parallel --filter @mkk-web/astro --filter @mkk-web/sanity dev",
     "dev:frontend": "pnpm --filter @mkk-web/astro dev",
     "dev:backend": "pnpm --filter @mkk-web/sanity dev",
-    "dev:c4": "pnpm --filter @mkk-web/structurizr dev"
+    "dev:c4": "pnpm --filter @mkk-web/structurizr dev",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "devDependencies": {
+    "@astrojs/compiler-rs": "^0.5.3",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0"
+  },
   "packageManager": "pnpm@12.24.0+sha512.5f90f50a48aa40f01dc43bd3acb528922fd899d3b909015fdb23af73bb31c578f29ceb29be9a4d6f0146adb34206aac332796043cc5024b815ef76288cbac767"
 }

@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    ".astro/**",
+    ".netlify/**",
+    ".sanity/**",
+    ".wrangler/**",
+    "blob-report/**",
+    "coverage/**",
+    "dist/**",
+    "node_modules/**",
+    "playwright/**",
+    "playwright-report/**",
+    "test-results/**",
+    "packages/structurizr/.structurizr/**"
+  ]
+}

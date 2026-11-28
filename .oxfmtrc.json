@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "astro": true,
+  "ignorePatterns": [
+    ".astro/**",
+    ".netlify/**",
+    ".sanity/**",
+    ".wrangler/**",
+    "blob-report/**",
+    "coverage/**",
+    "dist/**",
+    "node_modules/**",
+    "playwright/**",
+    "playwright-report/**",
+    "test-results/**",
+    "packages/structurizr/.structurizr/**",
+    "packages/structurizr/workspace.json"
+  ]
+}

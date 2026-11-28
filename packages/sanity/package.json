@@ -2,11 +2,11 @@
   "name": "@mkk-web/sanity",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
   "keywords": [
     "sanity"
   ],
   "license": "UNLICENSED",
+  "type": "module",
   "main": "package.json",
   "scripts": {
     "build": "sanity build",
@@ -28,16 +28,11 @@
     "styled-components": "^6.1.18"
   },
   "devDependencies": {
-    "@sanity/eslint-config-studio": "^6.0.0",
-    "@sanity/prettier-config": "^3.0.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.2.14",
-    "eslint": "^9.28",
     "jsdom": "^29.0.1",
-    "prettier": "^3.5",
     "typescript": "^5.8",
-    "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.0"
   }
 }

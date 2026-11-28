@@ -41,12 +41,12 @@ The studio will be available at `http://localhost:3333`.
 
 ## Available scripts
 
-| Script                   | Description                                         |
-| ------------------------ | --------------------------------------------------- |
-| `pnpm dev:backend` | Start the local development server |
-| `pnpm --filter @mkk-web/sanity build` | Build the studio for production |
-| `pnpm --filter @mkk-web/sanity run deploy` | Deploy the studio to Sanity's hosted infrastructure |
-| `pnpm --filter @mkk-web/sanity run deploy-graphql` | Deploy the GraphQL API |
+| Script                                             | Description                                         |
+| -------------------------------------------------- | --------------------------------------------------- |
+| `pnpm dev:backend`                                 | Start the local development server                  |
+| `pnpm --filter @mkk-web/sanity build`              | Build the studio for production                     |
+| `pnpm --filter @mkk-web/sanity run deploy`         | Deploy the studio to Sanity's hosted infrastructure |
+| `pnpm --filter @mkk-web/sanity run deploy-graphql` | Deploy the GraphQL API                              |
 
 ---
 

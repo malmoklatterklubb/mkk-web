@@ -1,177 +1,181 @@
-import {defineArrayMember, defineField, defineType} from 'sanity'
-import {LinkIcon} from '@sanity/icons'
-import {getLocalizedValue, hasLocalizedValue, validateLocalizedImageAlt} from '../lib/localization'
+import { defineArrayMember, defineField, defineType } from "sanity";
+import { LinkIcon } from "@sanity/icons";
+import {
+  getLocalizedValue,
+  hasLocalizedValue,
+  validateLocalizedImageAlt,
+} from "../lib/localization";
 
 export const contentLink = defineType({
-  name: 'contentLink',
-  title: 'Link',
-  type: 'object',
+  name: "contentLink",
+  title: "Link",
+  type: "object",
   icon: LinkIcon,
   fields: [
     defineField({
-      name: 'label',
-      title: 'Label',
-      type: 'internationalizedArrayString',
+      name: "label",
+      title: "Label",
+      type: "internationalizedArrayString",
       validation: (rule) =>
-        rule.custom((value) => Boolean(hasLocalizedValue(value)) || 'A Swedish label is required.'),
+        rule.custom((value) => Boolean(hasLocalizedValue(value)) || "A Swedish label is required."),
     }),
     defineField({
-      name: 'destination',
-      title: 'Destination',
-      type: 'reference',
-      to: [{type: 'page'}, {type: 'section'}],
+      name: "destination",
+      title: "Destination",
+      type: "reference",
+      to: [{ type: "page" }, { type: "section" }],
       validation: (rule) => rule.required(),
     }),
   ],
   preview: {
     select: {
-      title: 'label',
+      title: "label",
     },
-    prepare({title}) {
-      return {title: getLocalizedValue(title) ?? 'Untitled link'}
+    prepare({ title }) {
+      return { title: getLocalizedValue(title) ?? "Untitled link" };
     },
   },
-})
+});
 
 export const buttonLink = defineType({
-  name: 'buttonLink',
-  title: 'Button link',
-  type: 'object',
+  name: "buttonLink",
+  title: "Button link",
+  type: "object",
   icon: LinkIcon,
   fields: [
     defineField({
-      name: 'label',
-      title: 'Label',
-      type: 'internationalizedArrayString',
+      name: "label",
+      title: "Label",
+      type: "internationalizedArrayString",
       validation: (rule) =>
-        rule.custom((value) => Boolean(hasLocalizedValue(value)) || 'A Swedish label is required.'),
+        rule.custom((value) => Boolean(hasLocalizedValue(value)) || "A Swedish label is required."),
     }),
     defineField({
-      name: 'destination',
-      title: 'Destination',
-      type: 'reference',
-      to: [{type: 'page'}, {type: 'section'}],
+      name: "destination",
+      title: "Destination",
+      type: "reference",
+      to: [{ type: "page" }, { type: "section" }],
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'type',
-      title: 'Type',
-      type: 'string',
+      name: "type",
+      title: "Type",
+      type: "string",
       options: {
         list: [
-          {title: 'Default', value: 'default'},
-          {title: 'Primary', value: 'primary'},
+          { title: "Default", value: "default" },
+          { title: "Primary", value: "primary" },
         ],
-        layout: 'radio',
+        layout: "radio",
       },
-      initialValue: 'default',
+      initialValue: "default",
       validation: (rule) => rule.required(),
     }),
   ],
   preview: {
     select: {
-      title: 'label',
-      type: 'type',
+      title: "label",
+      type: "type",
     },
-    prepare({title, type}) {
+    prepare({ title, type }) {
       return {
-        title: getLocalizedValue(title) ?? 'Untitled button',
-        subtitle: type === 'primary' ? 'Primary' : 'Default',
-      }
+        title: getLocalizedValue(title) ?? "Untitled button",
+        subtitle: type === "primary" ? "Primary" : "Default",
+      };
     },
   },
-})
+});
 
 export const cta = defineType({
-  name: 'cta',
-  title: 'CTA',
-  type: 'object',
+  name: "cta",
+  title: "CTA",
+  type: "object",
   fields: [
     defineField({
-      name: 'heading',
-      title: 'Heading',
-      type: 'internationalizedArrayString',
+      name: "heading",
+      title: "Heading",
+      type: "internationalizedArrayString",
       validation: (rule) =>
         rule.custom(
-          (value) => Boolean(hasLocalizedValue(value)) || 'A Swedish heading is required.',
+          (value) => Boolean(hasLocalizedValue(value)) || "A Swedish heading is required.",
         ),
     }),
     defineField({
-      name: 'headingLevel',
-      title: 'Heading level',
-      type: 'string',
+      name: "headingLevel",
+      title: "Heading level",
+      type: "string",
       options: {
         list: [
-          {title: 'Heading 2', value: 'h2'},
-          {title: 'Heading 3', value: 'h3'},
+          { title: "Heading 2", value: "h2" },
+          { title: "Heading 3", value: "h3" },
         ],
-        layout: 'radio',
+        layout: "radio",
       },
-      initialValue: 'h2',
+      initialValue: "h2",
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'content',
-      title: 'Content',
-      type: 'internationalizedArrayText',
+      name: "content",
+      title: "Content",
+      type: "internationalizedArrayText",
       validation: (rule) =>
-        rule.custom((value) => Boolean(hasLocalizedValue(value)) || 'Swedish content is required.'),
+        rule.custom((value) => Boolean(hasLocalizedValue(value)) || "Swedish content is required."),
     }),
     defineField({
-      name: 'links',
-      title: 'Links',
-      type: 'array',
-      of: [defineArrayMember({type: 'buttonLink'})],
+      name: "links",
+      title: "Links",
+      type: "array",
+      of: [defineArrayMember({ type: "buttonLink" })],
       validation: (rule) => rule.min(1).required(),
     }),
     defineField({
-      name: 'type',
-      title: 'Type',
-      type: 'string',
+      name: "type",
+      title: "Type",
+      type: "string",
       options: {
         list: [
-          {title: 'Info', value: 'info'},
-          {title: 'Warning', value: 'warning'},
-          {title: 'Success', value: 'success'},
+          { title: "Info", value: "info" },
+          { title: "Warning", value: "warning" },
+          { title: "Success", value: "success" },
         ],
-        layout: 'radio',
+        layout: "radio",
       },
-      initialValue: 'info',
+      initialValue: "info",
       validation: (rule) => rule.required(),
     }),
   ],
   preview: {
     select: {
-      title: 'heading',
-      type: 'type',
+      title: "heading",
+      type: "type",
     },
-    prepare({title, type}) {
+    prepare({ title, type }) {
       return {
-        title: getLocalizedValue(title) ?? 'Untitled CTA',
-        subtitle: type ? `CTA: ${type}` : 'CTA',
-      }
+        title: getLocalizedValue(title) ?? "Untitled CTA",
+        subtitle: type ? `CTA: ${type}` : "CTA",
+      };
     },
   },
-})
+});
 
 export const mediaBlock = defineType({
-  name: 'mediaBlock',
-  title: 'Media block',
-  type: 'object',
+  name: "mediaBlock",
+  title: "Media block",
+  type: "object",
   fields: [
     defineField({
-      name: 'media',
-      title: 'Media',
-      type: 'array',
+      name: "media",
+      title: "Media",
+      type: "array",
       of: [
         defineArrayMember({
-          type: 'image',
-          options: {hotspot: true},
+          type: "image",
+          options: { hotspot: true },
           fields: [
             defineField({
-              name: 'alt',
-              title: 'Alternative text',
-              type: 'internationalizedArrayString',
+              name: "alt",
+              title: "Alternative text",
+              type: "internationalizedArrayString",
               validation: (rule) =>
                 rule
                   .custom((value, context) => validateLocalizedImageAlt(value, context.parent))
@@ -180,164 +184,164 @@ export const mediaBlock = defineType({
           ],
         }),
         defineArrayMember({
-          type: 'file',
-          title: 'Video',
-          options: {accept: 'video/*'},
+          type: "file",
+          title: "Video",
+          options: { accept: "video/*" },
         }),
       ],
       validation: (rule) => rule.min(1).max(1).required(),
     }),
     defineField({
-      name: 'heading',
-      title: 'Heading',
-      type: 'internationalizedArrayString',
+      name: "heading",
+      title: "Heading",
+      type: "internationalizedArrayString",
     }),
     defineField({
-      name: 'headingLevel',
-      title: 'Heading level',
-      type: 'string',
+      name: "headingLevel",
+      title: "Heading level",
+      type: "string",
       options: {
         list: [
-          {title: 'Heading 2', value: 'h2'},
-          {title: 'Heading 3', value: 'h3'},
+          { title: "Heading 2", value: "h2" },
+          { title: "Heading 3", value: "h3" },
         ],
-        layout: 'radio',
+        layout: "radio",
       },
-      initialValue: 'h2',
+      initialValue: "h2",
     }),
     defineField({
-      name: 'content',
-      title: 'Content',
-      type: 'internationalizedArrayText',
+      name: "content",
+      title: "Content",
+      type: "internationalizedArrayText",
     }),
     defineField({
-      name: 'links',
-      title: 'Links',
-      type: 'array',
-      of: [defineArrayMember({type: 'contentLink'})],
+      name: "links",
+      title: "Links",
+      type: "array",
+      of: [defineArrayMember({ type: "contentLink" })],
     }),
   ],
   preview: {
     select: {
-      title: 'heading',
-      media: 'media.0',
+      title: "heading",
+      media: "media.0",
     },
-    prepare({title, media}) {
+    prepare({ title, media }) {
       return {
-        title: getLocalizedValue(title) ?? 'Media block',
-        subtitle: 'Media block',
+        title: getLocalizedValue(title) ?? "Media block",
+        subtitle: "Media block",
         media,
-      }
+      };
     },
   },
-})
+});
 
 export const newsList = defineType({
-  name: 'newsList',
-  title: 'News list',
-  type: 'object',
+  name: "newsList",
+  title: "News list",
+  type: "object",
   fields: [
     defineField({
-      name: 'postCount',
-      title: 'Number of posts',
-      description: 'Set to 0 to display all posts, newest first.',
-      type: 'number',
+      name: "postCount",
+      title: "Number of posts",
+      description: "Set to 0 to display all posts, newest first.",
+      type: "number",
       initialValue: 0,
       validation: (rule) => rule.integer().min(0),
     }),
   ],
   preview: {
     select: {
-      postCount: 'postCount',
+      postCount: "postCount",
     },
-    prepare({postCount}) {
+    prepare({ postCount }) {
       return {
-        title: 'News list',
-        subtitle: postCount === 0 ? 'All posts' : `${postCount ?? 0} posts`,
-      }
+        title: "News list",
+        subtitle: postCount === 0 ? "All posts" : `${postCount ?? 0} posts`,
+      };
     },
   },
-})
+});
 
 export const buttonGroup = defineType({
-  name: 'buttonGroup',
-  title: 'Button group',
-  type: 'object',
+  name: "buttonGroup",
+  title: "Button group",
+  type: "object",
   fields: [
     defineField({
-      name: 'buttons',
-      title: 'Buttons',
-      type: 'array',
-      of: [defineArrayMember({type: 'buttonLink'})],
+      name: "buttons",
+      title: "Buttons",
+      type: "array",
+      of: [defineArrayMember({ type: "buttonLink" })],
       validation: (rule) => rule.min(1).required(),
     }),
   ],
   preview: {
     select: {
-      buttons: 'buttons',
+      buttons: "buttons",
     },
-    prepare({buttons}) {
-      const count = Array.isArray(buttons) ? buttons.length : 0
+    prepare({ buttons }) {
+      const count = Array.isArray(buttons) ? buttons.length : 0;
 
       return {
-        title: 'Button group',
-        subtitle: `${count} button${count === 1 ? '' : 's'}`,
-      }
+        title: "Button group",
+        subtitle: `${count} button${count === 1 ? "" : "s"}`,
+      };
     },
   },
-})
+});
 
 export const todayBlock = defineType({
-  name: 'todayBlock',
-  title: 'Today block',
-  type: 'object',
+  name: "todayBlock",
+  title: "Today block",
+  type: "object",
   fields: [
     defineField({
-      name: 'title',
-      type: 'string',
+      name: "title",
+      type: "string",
     }),
   ],
-})
+});
 
 export const calendarBlock = defineType({
-  name: 'calendarBlock',
-  title: 'Calendar block',
-  type: 'object',
+  name: "calendarBlock",
+  title: "Calendar block",
+  type: "object",
   fields: [
     defineField({
-      name: 'internal',
-      type: 'string',
+      name: "internal",
+      type: "string",
       hidden: true,
       readOnly: true,
     }),
   ],
-})
+});
 
 export const table = defineType({
-  type: 'object',
-  name: 'table',
+  type: "object",
+  name: "table",
   fields: [
-    defineField({type: 'number', name: 'headerRows'}),
+    defineField({ type: "number", name: "headerRows" }),
     defineField({
-      type: 'array',
-      name: 'rows',
+      type: "array",
+      name: "rows",
       of: [
         defineArrayMember({
-          type: 'object',
-          name: 'row',
+          type: "object",
+          name: "row",
           fields: [
             defineField({
-              type: 'array',
-              name: 'cells',
+              type: "array",
+              name: "cells",
               of: [
                 defineArrayMember({
-                  type: 'object',
-                  name: 'cell',
+                  type: "object",
+                  name: "cell",
                   fields: [
                     defineField({
-                      type: 'array',
-                      name: 'value',
-                      of: [defineArrayMember({type: 'block'})],
+                      type: "array",
+                      name: "value",
+                      of: [defineArrayMember({ type: "block" })],
                     }),
                   ],
                 }),
@@ -348,4 +352,4 @@ export const table = defineType({
       ],
     }),
   ],
-})
+});

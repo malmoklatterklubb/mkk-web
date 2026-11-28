@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 import { defineConfig, envField } from "astro/config";
 import sanity from "@sanity/astro";
 import cloudflare from "@astrojs/cloudflare";

@@ -1,58 +1,58 @@
-import {defineArrayMember, defineField, defineType} from 'sanity'
-import {UsersIcon} from '@sanity/icons'
-import {getLocalizedValue, validateLocalizedImageAlt} from '../lib/localization'
+import { defineArrayMember, defineField, defineType } from "sanity";
+import { UsersIcon } from "@sanity/icons";
+import { getLocalizedValue, validateLocalizedImageAlt } from "../lib/localization";
 
 export const portableText = defineType({
-  name: 'portableText',
-  title: 'Portable Text',
-  type: 'array',
+  name: "portableText",
+  title: "Portable Text",
+  type: "array",
   of: [
     defineArrayMember({
-      type: 'block',
+      type: "block",
       styles: [
-        {title: 'Normal', value: 'normal'},
-        {title: 'Heading 2', value: 'h2'},
-        {title: 'Heading 3', value: 'h3'},
-        {title: 'Heading 4', value: 'h4'},
+        { title: "Normal", value: "normal" },
+        { title: "Heading 2", value: "h2" },
+        { title: "Heading 3", value: "h3" },
+        { title: "Heading 4", value: "h4" },
         // {title: 'Quote', value: 'blockquote'},
       ],
       marks: {
         decorators: [
-          {title: 'Strong', value: 'strong'},
-          {title: 'Emphasis', value: 'em'},
+          { title: "Strong", value: "strong" },
+          { title: "Emphasis", value: "em" },
         ],
         annotations: [
           defineArrayMember({
-            name: 'link',
-            type: 'object',
-            title: 'Link',
+            name: "link",
+            type: "object",
+            title: "Link",
             fields: [
               defineField({
-                name: 'linkType',
-                title: 'Link Type',
-                type: 'string',
+                name: "linkType",
+                title: "Link Type",
+                type: "string",
                 options: {
                   list: [
-                    {title: 'Internal', value: 'internal'},
-                    {title: 'External', value: 'external'},
+                    { title: "Internal", value: "internal" },
+                    { title: "External", value: "external" },
                   ],
-                  layout: 'radio',
+                  layout: "radio",
                 },
-                initialValue: 'internal',
+                initialValue: "internal",
               }),
               defineField({
-                name: 'internalLink',
-                title: 'Internal Link',
-                type: 'reference',
-                to: [{type: 'page'}, {type: 'post'}, {type: 'section'}],
-                hidden: ({parent}) => parent?.linkType !== 'internal',
+                name: "internalLink",
+                title: "Internal Link",
+                type: "reference",
+                to: [{ type: "page" }, { type: "post" }, { type: "section" }],
+                hidden: ({ parent }) => parent?.linkType !== "internal",
               }),
               defineField({
-                name: 'externalUrl',
-                title: 'External URL',
-                type: 'url',
-                hidden: ({parent}) => parent?.linkType !== 'external',
-                validation: (rule) => rule.uri({scheme: ['http', 'https']}),
+                name: "externalUrl",
+                title: "External URL",
+                type: "url",
+                hidden: ({ parent }) => parent?.linkType !== "external",
+                validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
               }),
             ],
           }),
@@ -60,53 +60,53 @@ export const portableText = defineType({
       },
     }),
     defineArrayMember({
-      type: 'image',
-      options: {hotspot: true},
+      type: "image",
+      options: { hotspot: true },
       fields: [
         defineField({
-          name: 'alt',
-          title: 'Alternative text',
-          type: 'internationalizedArrayString',
+          name: "alt",
+          title: "Alternative text",
+          type: "internationalizedArrayString",
           validation: (rule) =>
             rule
               .custom((value, context) => validateLocalizedImageAlt(value, context.parent))
               .warning(),
         }),
         defineField({
-          name: 'caption',
-          title: 'Caption',
-          type: 'internationalizedArrayString',
+          name: "caption",
+          title: "Caption",
+          type: "internationalizedArrayString",
         }),
       ],
     }),
     defineArrayMember({
-      name: 'sectionReference',
-      title: 'Committee',
-      type: 'object',
+      name: "sectionReference",
+      title: "Committee",
+      type: "object",
       icon: UsersIcon,
       fields: [
         defineField({
-          name: 'section',
-          title: 'Committee',
-          type: 'reference',
-          to: [{type: 'section'}],
+          name: "section",
+          title: "Committee",
+          type: "reference",
+          to: [{ type: "section" }],
           validation: (rule) => rule.required(),
         }),
       ],
       preview: {
         select: {
-          title: 'section.title',
+          title: "section.title",
         },
-        prepare({title}) {
-          return {title: getLocalizedValue(title) ?? 'Committee'}
+        prepare({ title }) {
+          return { title: getLocalizedValue(title) ?? "Committee" };
         },
       },
     }),
-    defineArrayMember({type: 'cta'}),
-    defineArrayMember({type: 'mediaBlock'}),
-    defineArrayMember({type: 'newsList'}),
-    defineArrayMember({type: 'buttonGroup'}),
-    defineArrayMember({type: 'todayBlock'}),
-    defineArrayMember({type: 'calendarBlock'}),
+    defineArrayMember({ type: "cta" }),
+    defineArrayMember({ type: "mediaBlock" }),
+    defineArrayMember({ type: "newsList" }),
+    defineArrayMember({ type: "buttonGroup" }),
+    defineArrayMember({ type: "todayBlock" }),
+    defineArrayMember({ type: "calendarBlock" }),
   ],
-})
+});

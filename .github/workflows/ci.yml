@@ -22,7 +22,8 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
       - run: pnpm --filter @mkk-web/sanity test
-      - run: pnpm --filter @mkk-web/astro lint
       - run: pnpm --filter @mkk-web/sanity build
       - run: pnpm --filter @mkk-web/astro build
