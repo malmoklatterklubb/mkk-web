@@ -1,4 +1,5 @@
 import { defineConfig, envField } from "astro/config";
+import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import sanity from "@sanity/astro";
 import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
@@ -10,6 +11,8 @@ const { SANITY_DATASET = "production", SANITY_TOKEN } = loadEnv(
   process.cwd(),
   "",
 );
+
+console.log({ SANITY_TOKEN }, "before defineConfig");
 
 // https://astro.build/config
 export default defineConfig({
@@ -33,6 +36,10 @@ export default defineConfig({
   adapter: cloudflare({
     imageService: "passthrough",
   }),
+
+  cache: {
+    provider: cacheCloudflare(),
+  },
 
   image: {
     domains: ["cdn.sanity.io"],
