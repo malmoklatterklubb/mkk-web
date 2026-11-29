@@ -1,36 +1,20 @@
 ---
 import { getLiveCollection } from "astro:content";
-import { formatCalendarTime, stockholmDayRange } from "../lib/content/presentation";
-import { localeFromPath } from "../lib/content/routes";
+import {
+  formatCalendarTime,
+  stockholmDayRange,
+  todayBlockLabels,
+} from "../lib/content/presentation";
+import type { ContentLocale } from "../lib/content/routes";
 
 interface Props {
-  node: { title?: unknown; calendarFeeds?: unknown };
+  title?: string;
+  feedIds: string[];
+  locale: ContentLocale;
 }
 
-const { node } = Astro.props;
-const title = typeof node.title === "string" ? node.title : undefined;
-const feedIds = Array.isArray(node.calendarFeeds)
-  ? node.calendarFeeds.flatMap((feed) =>
-      typeof feed === "object" && feed !== null && "_id" in feed && typeof feed._id === "string"
-        ? [feed._id]
-        : [],
-    )
-  : [];
-const locale = localeFromPath(Astro.url.pathname);
-const labels =
-  locale === "en"
-    ? {
-        allDay: "All day",
-        empty: "No events today.",
-        failed: "Today's events could not be loaded.",
-        heading: "Today's events",
-      }
-    : {
-        allDay: "Hela dagen",
-        empty: "Inga aktiviteter idag.",
-        failed: "Dagens aktiviteter kunde inte laddas.",
-        heading: "Dagens aktiviteter",
-      };
+const { title, feedIds, locale } = Astro.props;
+const labels = todayBlockLabels(locale);
 const result =
   feedIds.length > 0
     ? await getLiveCollection("calendarEvents", {
@@ -39,6 +23,9 @@ const result =
         ...stockholmDayRange(),
       })
     : undefined;
+
+if (result?.cacheHint) Astro.cache.set({ maxAge: 300, swr: 60, ...result.cacheHint });
+
 const events = result?.entries ?? [];
 ---
 
@@ -78,6 +65,7 @@ const events = result?.entries ?? [];
   }
 
   h2 {
+    font-family: Arial, sans-serif;
     font-size: 1.1rem;
     margin: 0;
   }

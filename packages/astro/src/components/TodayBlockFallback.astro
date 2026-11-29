@@ -1,0 +1,36 @@
+---
+import { todayBlockLabels } from "../lib/content/presentation";
+import type { ContentLocale } from "../lib/content/routes";
+
+interface Props {
+  title: string;
+  locale: ContentLocale;
+}
+
+const { title, locale } = Astro.props;
+const labels = todayBlockLabels(locale);
+---
+
+<section class="today" aria-busy="true" aria-label={title}>
+  <h2>{title}</h2>
+  <p>{labels.loading}</p>
+</section>
+
+<style>
+  .today {
+    border-left: 0.35rem solid #e46f32;
+    margin: 2.5rem 0 1rem;
+    padding-left: 1rem;
+  }
+
+  h2 {
+    font-family: Arial, sans-serif;
+    font-size: 1.1rem;
+    margin: 0;
+  }
+
+  p {
+    color: #556258;
+    margin: 0.75rem 0 0;
+  }
+</style>

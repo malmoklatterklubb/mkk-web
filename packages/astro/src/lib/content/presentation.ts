@@ -56,6 +56,24 @@ export function formatCalendarTime(value: string, locale: ContentLocale) {
   }).format(date);
 }
 
+export function todayBlockLabels(locale: ContentLocale) {
+  return locale === "en"
+    ? {
+        allDay: "All day",
+        empty: "No events today.",
+        failed: "Today's events could not be loaded.",
+        heading: "Today's events",
+        loading: "Loading today's events…",
+      }
+    : {
+        allDay: "Hela dagen",
+        empty: "Inga aktiviteter idag.",
+        failed: "Dagens aktiviteter kunde inte laddas.",
+        heading: "Dagens aktiviteter",
+        loading: "Laddar dagens aktiviteter…",
+      };
+}
+
 export function stockholmDayRange(value = new Date()) {
   const today = stockholmDateParts(value);
   const tomorrow = stockholmDateParts(

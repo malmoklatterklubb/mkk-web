@@ -3,7 +3,7 @@ import { PortableText } from "astro-portabletext";
 import type { TypedObject } from "astro-portabletext/types";
 import ButtonGroup from "./ButtonGroup.astro";
 import PortableLink from "./PortableLink.astro";
-import TodayBlock from "./TodayBlock.astro";
+import TodayBlockIsland from "./TodayBlockIsland.astro";
 
 interface Props {
   value?: unknown;
@@ -15,7 +15,7 @@ const components = {
   mark: { link: PortableLink },
   type: {
     buttonGroup: ButtonGroup,
-    todayBlock: TodayBlock,
+    todayBlock: TodayBlockIsland,
   },
 };
 ---

@@ -11,6 +11,25 @@ test("renders Swedish and English home pages", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Climb in Malmö" })).toBeVisible();
 });
 
+test("defers the Today block as a server island", async ({ page }) => {
+  const islandRequests: string[] = [];
+  await page.route("**/_server-islands/**", async (route) => {
+    islandRequests.push(route.request().url());
+    await route.continue();
+  });
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 2, name: "Händer i hallen idag" })).toBeVisible();
+  await expect.poll(() => islandRequests.length).toBeGreaterThan(0);
+});
+
+test("shows a fallback while the Today block island is loading", async ({ page }) => {
+  await page.route("**/_server-islands/**", (route) => route.abort());
+
+  await page.goto("/");
+  await expect(page.getByText("Laddar dagens aktiviteter…")).toBeVisible();
+});
+
 test("renders localized pages and news", async ({ page }) => {
   await page.goto("/topprepskurs/");
   await expect(page.getByRole("heading", { level: 1, name: "Topprepskurs" })).toBeVisible();
