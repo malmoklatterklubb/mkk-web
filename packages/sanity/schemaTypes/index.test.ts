@@ -37,6 +37,7 @@ describe("schemaTypes", () => {
         "post",
         "role",
         "section",
+        "calendarFeed",
         "siteSettings",
         "localeSlug",
       ]),
@@ -65,6 +66,7 @@ describe("schemaTypes", () => {
     expect(fieldType("person", "bio")).toBe("internationalizedArrayText");
     expect(fieldType("section", "description")).toBe("internationalizedArrayPortableText");
     expect(fieldType("role", "title")).toBe("internationalizedArrayString");
+    expect(fieldType("calendarFeed", "displayTitle")).toBe("internationalizedArrayString");
   });
 
   it("limits site navigation to pages with optional nested pages", () => {
@@ -81,11 +83,12 @@ describe("schemaTypes", () => {
     expect(fieldNames("siteSettings")).toContain("footerLinkGroups");
   });
 
-  it("registers reusable localized links for Portable Text blocks", () => {
+  it("keeps Portable Text block link labels scoped to their localized parent field", () => {
     expect(fieldNames("contentLink")).toEqual(["label", "destination"]);
-    expect(fieldType("contentLink", "label")).toBe("internationalizedArrayString");
+    expect(fieldType("contentLink", "label")).toBe("string");
     expect(fieldType("contentLink", "destination")).toBe("reference");
     expect(fieldNames("buttonLink")).toEqual(["label", "destination", "type"]);
+    expect(fieldType("buttonLink", "label")).toBe("string");
     expect(fieldType("buttonLink", "type")).toBe("string");
   });
 
@@ -104,8 +107,8 @@ describe("schemaTypes", () => {
 
   it("defines the requested Portable Text block fields", () => {
     expect(fieldNames("cta")).toEqual(["heading", "headingLevel", "content", "links", "type"]);
-    expect(fieldType("cta", "heading")).toBe("internationalizedArrayString");
-    expect(fieldType("cta", "content")).toBe("internationalizedArrayText");
+    expect(fieldType("cta", "heading")).toBe("string");
+    expect(fieldType("cta", "content")).toBe("text");
     expect(fieldNames("mediaBlock")).toEqual([
       "media",
       "heading",
@@ -114,11 +117,14 @@ describe("schemaTypes", () => {
       "links",
     ]);
     expect(fieldType("mediaBlock", "media")).toBe("array");
+    expect(fieldType("mediaBlock", "heading")).toBe("string");
+    expect(fieldType("mediaBlock", "content")).toBe("text");
     expect(fieldNames("newsList")).toEqual(["postCount"]);
     expect(fieldType("newsList", "postCount")).toBe("number");
     expect(fieldNames("buttonGroup")).toEqual(["buttons"]);
     expect(fieldType("buttonGroup", "buttons")).toBe("array");
-    expect(fieldNames("todayBlock")).toEqual(["title"]);
+    expect(fieldNames("todayBlock")).toEqual(["title", "calendarFeeds"]);
+    expect(fieldType("todayBlock", "calendarFeeds")).toBe("array");
     expect(fieldNames("calendarBlock")).toEqual(["internal"]);
   });
 });

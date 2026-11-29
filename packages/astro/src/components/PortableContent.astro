@@ -1,0 +1,40 @@
+---
+import { PortableText } from "astro-portabletext";
+import type { TypedObject } from "astro-portabletext/types";
+import ButtonGroup from "./ButtonGroup.astro";
+import PortableLink from "./PortableLink.astro";
+import TodayBlock from "./TodayBlock.astro";
+
+interface Props {
+  value?: unknown;
+}
+
+const { value } = Astro.props;
+const content = Array.isArray(value) ? (value as TypedObject[]) : [];
+const components = {
+  mark: { link: PortableLink },
+  type: {
+    buttonGroup: ButtonGroup,
+    todayBlock: TodayBlock,
+  },
+};
+---
+
+{content.length > 0 && (
+  <PortableText value={content} components={components} onMissingComponent={false} />
+)}
+
+<style>
+  :global(h2),
+  :global(h3),
+  :global(h4) {
+    line-height: 1.2;
+    margin-top: 2.5rem;
+  }
+
+  :global(p),
+  :global(ul),
+  :global(ol) {
+    margin: 1rem 0;
+  }
+</style>

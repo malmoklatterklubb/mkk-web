@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+test("renders Swedish and English home pages", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Klättra i Malmö");
+  await expect(page.getByRole("heading", { level: 1, name: "Klättra i Malmö" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Händer i hallen idag" })).toBeVisible();
+
+  await page.goto("/en/");
+  await expect(page).toHaveTitle("Climb in Malmö");
+  await expect(page.getByRole("heading", { level: 1, name: "Climb in Malmö" })).toBeVisible();
+});
+
+test("renders localized pages and news", async ({ page }) => {
+  await page.goto("/topprepskurs/");
+  await expect(page.getByRole("heading", { level: 1, name: "Topprepskurs" })).toBeVisible();
+
+  await page.goto("/en/top-rope-course/");
+  await expect(page.getByRole("heading", { level: 1, name: "Top rope course" })).toBeVisible();
+
+  await page.goto("/nyheter/");
+  await expect(page.getByRole("heading", { level: 1, name: "Nyheter" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Demokväll med Petzl" })).toBeVisible();
+
+  await page.goto("/en/news/demo-evening-with-petzl/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Demo Evening with Petzl" }),
+  ).toBeVisible();
+});
+
+test("returns 404 for unavailable localized content", async ({ page }) => {
+  const response = await page.goto("/finns-inte/");
+
+  expect(response?.status()).toBe(404);
+});

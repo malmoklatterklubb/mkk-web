@@ -1,4 +1,4 @@
-import { defineConfig, envField } from "astro/config";
+import { defineConfig, envField, fontProviders } from "astro/config";
 import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import sanity from "@sanity/astro";
 import cloudflare from "@astrojs/cloudflare";
@@ -11,8 +11,6 @@ const { SANITY_DATASET = "production", SANITY_TOKEN } = loadEnv(
   process.cwd(),
   "",
 );
-
-console.log({ SANITY_TOKEN }, "before defineConfig");
 
 // https://astro.build/config
 export default defineConfig({
@@ -44,6 +42,23 @@ export default defineConfig({
   image: {
     domains: ["cdn.sanity.io"],
   },
+
+  fonts: [
+    {
+      provider: fontProviders.fontsource(),
+      name: "Manrope",
+      cssVariable: "--font-manrope",
+      styles: ["normal"],
+      weights: [800],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: "Inter",
+      cssVariable: "--font-inter",
+      styles: ["normal"],
+      weights: [500],
+    },
+  ],
 
   env: {
     schema: {

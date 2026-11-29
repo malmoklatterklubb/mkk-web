@@ -1,0 +1,125 @@
+---
+import { Font } from "astro:assets";
+import { homePath, newsPath, type ContentLocale } from "../lib/content/routes";
+
+interface Props {
+  locale: ContentLocale;
+  title: string;
+  description?: string;
+}
+
+const { locale, title, description } = Astro.props;
+const labels =
+  locale === "en"
+    ? { home: "Home", news: "News", site: "Malmö Climbing Club" }
+    : { home: "Hem", news: "Nyheter", site: "Malmö Klätterklubb" };
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    {description && <meta name="description" content={description} />}
+    <Font cssVariable="--font-manrope" preload />
+    <Font cssVariable="--font-inter" preload />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header>
+      <nav aria-label={locale === "en" ? "Main navigation" : "Huvudnavigation"}>
+        <a class="brand" href={homePath(locale)}>
+          {labels.site}
+        </a>
+        <div class="links">
+          <a href={homePath(locale)}>{labels.home}</a>
+          <a href={newsPath(locale)}>{labels.news}</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>{labels.site}</footer>
+  </body>
+</html>
+
+<style>
+  :global(*) {
+    box-sizing: border-box;
+  }
+
+  :global(body) {
+    background: #f6f5f0;
+    color: #17211c;
+    font-family: var(--font-inter);
+    font-weight: 500;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  :global(h1),
+  :global(h2),
+  :global(h3),
+  :global(h4),
+  :global(h5),
+  :global(h6) {
+    font-family: var(--font-manrope);
+    font-weight: 800;
+  }
+
+  :global(a) {
+    color: #0a593a;
+  }
+
+  header,
+  main,
+  footer {
+    margin: 0 auto;
+    max-width: 72rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  header {
+    border-bottom: 1px solid #cdd5c8;
+  }
+
+  nav {
+    align-items: baseline;
+    display: flex;
+    gap: 2rem;
+    justify-content: space-between;
+    padding: 1.25rem 0;
+  }
+
+  .brand {
+    color: inherit;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  .links {
+    display: flex;
+    gap: 1rem;
+  }
+
+  footer {
+    border-top: 1px solid #cdd5c8;
+    color: #556258;
+    font-size: 0.875rem;
+    margin-top: 5rem;
+    padding-bottom: 2rem;
+    padding-top: 1.5rem;
+  }
+
+  @media (max-width: 36rem) {
+    nav {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+</style>

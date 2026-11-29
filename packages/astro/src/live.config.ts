@@ -1,7 +1,7 @@
 import { defineLiveCollection } from "astro:content";
 import { z } from "astro/zod";
-import { icalLoader } from "./lib/content/ical";
-import { homePageLoader, newsLoader, pagesLoader } from "./lib/content/sanity";
+import { calendarEventsLoader } from "./lib/content/ical";
+import { getCalendarFeeds, homePageLoader, newsLoader, pagesLoader } from "./lib/content/sanity";
 
 const locale = z.enum(["sv", "en"]);
 const portableText = z.unknown();
@@ -53,7 +53,7 @@ const news = defineLiveCollection({
 });
 
 const calendarEvent = z.object({
-  calendar: z.enum(["booking", "opening-hours"]),
+  calendarFeed: z.string(),
   title: z.string(),
   description: z.string().optional(),
   location: z.string().optional(),
@@ -72,20 +72,9 @@ const calendarEvent = z.object({
   updated: z.string().optional(),
 });
 
-const openingHours = defineLiveCollection({
-  loader: icalLoader({
-    calendar: "opening-hours",
-    url: "https://calendar.google.com/calendar/ical/c_6e896d7146e15378bd6f5c699169cd569b13a5bf631c677568293d503d34cd31%40group.calendar.google.com/public/basic.ics",
-  }),
+const calendarEvents = defineLiveCollection({
+  loader: calendarEventsLoader({ getFeeds: getCalendarFeeds }),
   schema: calendarEvent,
 });
 
-const bookings = defineLiveCollection({
-  loader: icalLoader({
-    calendar: "booking",
-    url: "https://calendar.google.com/calendar/ical/bokning%40malmoklatterklubb.se/public/basic.ics",
-  }),
-  schema: calendarEvent,
-});
-
-export const collections = { homePages, pages, news, openingHours, bookings };
+export const collections = { homePages, pages, news, calendarEvents };

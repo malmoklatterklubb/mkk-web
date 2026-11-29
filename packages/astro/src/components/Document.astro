@@ -1,0 +1,61 @@
+---
+import type { ContentLocale } from "../lib/content/routes";
+import { formatDate } from "../lib/content/presentation";
+import PortableContent from "./PortableContent.astro";
+import SanityImage from "./SanityImage.astro";
+
+interface Props {
+  content?: unknown;
+  image?: unknown;
+  imageAlt?: string;
+  locale: ContentLocale;
+  publishedAt?: string;
+  summary?: string;
+  title: string;
+}
+
+const { content, image, imageAlt, locale, publishedAt, summary, title } = Astro.props;
+---
+
+<article>
+  <header>
+    {publishedAt && <time datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>}
+    <h1>{title}</h1>
+    {summary && <p class="summary">{summary}</p>}
+  </header>
+  {image && <SanityImage value={image} alt={imageAlt} priority />}
+  <PortableContent value={content} />
+</article>
+
+<style>
+  article {
+    margin: 4rem auto 0;
+    max-width: 48rem;
+  }
+
+  header {
+    margin-bottom: 2rem;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    letter-spacing: -0.055em;
+    line-height: 0.94;
+    margin: 0;
+  }
+
+  time {
+    color: #556258;
+    display: block;
+    font-family: Arial, sans-serif;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+  }
+
+  .summary {
+    color: #405148;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    margin: 1.5rem 0 0;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import { getLiveEntry } from "astro:content";
+import Document from "../../components/Document.astro";
+import { isLiveEntryNotFound } from "../../lib/content/live";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const result = await getLiveEntry("homePages", { locale: "en" });
+if (result.cacheHint) Astro.cache.set({ maxAge: 300, swr: 60, ...result.cacheHint });
+if (result.error) Astro.response.status = isLiveEntryNotFound(result.error) ? 404 : 502;
+if (!result.entry && !result.error) Astro.response.status = 404;
+const home = result.entry?.data;
+---
+
+<BaseLayout
+  locale="en"
+  title={home?.title ?? "Malmö Climbing Club"}
+  description={home?.introduction ?? undefined}
+>
+  {home ? (
+    <Document
+      locale="en"
+      title={home.title}
+      summary={home.introduction ?? undefined}
+      content={home.content}
+    />
+  ) : (
+    <h1>
+      {result.error && !isLiveEntryNotFound(result.error)
+        ? "Content could not be loaded"
+        : "Page not found"}
+    </h1>
+  )}
+</BaseLayout>

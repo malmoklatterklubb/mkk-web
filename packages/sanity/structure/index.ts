@@ -1,6 +1,7 @@
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 import {
   CogIcon,
+  CalendarIcon,
   DocumentIcon,
   DocumentTextIcon,
   HomeIcon,
@@ -22,6 +23,7 @@ export const structure: StructureResolver = (S) =>
       singleton(S, "homePage", "Home Page"),
       S.documentTypeListItem("page").title("Pages").icon(DocumentIcon),
       S.documentTypeListItem("post").title("News").icon(DocumentTextIcon),
+      S.documentTypeListItem("calendarFeed").title("Calendar Feeds").icon(CalendarIcon),
       S.divider(),
       S.documentTypeListItem("person").title("People").icon(UsersIcon),
       S.documentTypeListItem("section").title("Committees").icon(UsersIcon),

@@ -1,0 +1,37 @@
+---
+import { getLiveEntry } from "astro:content";
+import Document from "../components/Document.astro";
+import { sanityImageAlt } from "../lib/content/image";
+import { isLiveEntryNotFound } from "../lib/content/live";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const slug = Astro.params.slug;
+const result = await getLiveEntry("pages", { locale: "sv", slug: slug ?? "" });
+if (result.cacheHint) Astro.cache.set({ maxAge: 300, swr: 60, ...result.cacheHint });
+if (result.error) Astro.response.status = isLiveEntryNotFound(result.error) ? 404 : 502;
+if (!result.entry && !result.error) Astro.response.status = 404;
+const page = result.entry?.data;
+---
+
+<BaseLayout
+  locale="sv"
+  title={page?.title ?? "Sidan hittades inte"}
+  description={page?.introduction ?? undefined}
+>
+  {page ? (
+    <Document
+      locale="sv"
+      title={page.title}
+      summary={page.introduction ?? undefined}
+      image={page.featuredImage}
+      imageAlt={sanityImageAlt(page.featuredImage)}
+      content={page.content}
+    />
+  ) : (
+    <h1>
+      {result.error && !isLiveEntryNotFound(result.error)
+        ? "Innehållet kunde inte laddas"
+        : "Sidan hittades inte"}
+    </h1>
+  )}
+</BaseLayout>

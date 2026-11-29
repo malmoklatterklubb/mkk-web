@@ -20,6 +20,7 @@
     "@astrojs/sitemap": "^3.7.6",
     "@sanity/astro": "^3.3.1",
     "@sanity/client": "^7.20.0",
+    "@sanity/image-url": "^2.2.0",
     "astro": "^7.4.13",
     "astro-portabletext": "^0.13.0",
     "groq": "^6.25.0",

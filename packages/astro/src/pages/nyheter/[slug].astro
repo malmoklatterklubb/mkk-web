@@ -1,0 +1,38 @@
+---
+import { getLiveEntry } from "astro:content";
+import Document from "../../components/Document.astro";
+import { sanityImageAlt } from "../../lib/content/image";
+import { isLiveEntryNotFound } from "../../lib/content/live";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const slug = Astro.params.slug;
+const result = await getLiveEntry("news", { locale: "sv", slug: slug ?? "" });
+if (result.cacheHint) Astro.cache.set({ maxAge: 300, swr: 60, ...result.cacheHint });
+if (result.error) Astro.response.status = isLiveEntryNotFound(result.error) ? 404 : 502;
+if (!result.entry && !result.error) Astro.response.status = 404;
+const post = result.entry?.data;
+---
+
+<BaseLayout
+  locale="sv"
+  title={post?.title ?? "Nyheten hittades inte"}
+  description={post?.excerpt ?? undefined}
+>
+  {post ? (
+    <Document
+      locale="sv"
+      title={post.title}
+      summary={post.excerpt ?? undefined}
+      image={post.mainImage}
+      imageAlt={sanityImageAlt(post.mainImage)}
+      content={post.content}
+      publishedAt={post.publishedAt}
+    />
+  ) : (
+    <h1>
+      {result.error && !isLiveEntryNotFound(result.error)
+        ? "Innehållet kunde inte laddas"
+        : "Nyheten hittades inte"}
+    </h1>
+  )}
+</BaseLayout>

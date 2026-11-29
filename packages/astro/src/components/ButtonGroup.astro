@@ -1,0 +1,66 @@
+---
+import { destinationPath, localeFromPath } from "../lib/content/routes";
+
+type Button = {
+  _key?: string;
+  destination?: unknown;
+  label?: unknown;
+  type?: unknown;
+};
+
+interface Props {
+  node: { buttons?: Button[] };
+}
+
+const { node } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const buttons = Array.isArray(node.buttons) ? node.buttons : [];
+---
+
+{buttons.length > 0 && (
+  <div class="buttons">
+    {buttons.map((button) => {
+      const label = typeof button.label === "string" ? button.label : undefined;
+      const href = destinationPath(button.destination, locale);
+      if (!label) return null;
+
+      return href ? (
+        <a class:list={["button", { primary: button.type === "primary" }]} href={href}>
+          {label}
+        </a>
+      ) : (
+        <span class="button unavailable">{label}</span>
+      );
+    })}
+  </div>
+)}
+
+<style>
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 2rem 0;
+  }
+
+  .button {
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: #0a593a;
+    display: inline-block;
+    font-family: Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
+    padding: 0.6rem 1rem;
+    text-decoration: none;
+  }
+
+  .primary {
+    background: #0a593a;
+    color: #fff;
+  }
+
+  .unavailable {
+    color: #677369;
+  }
+</style>

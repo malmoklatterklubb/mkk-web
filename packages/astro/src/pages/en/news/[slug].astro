@@ -1,0 +1,38 @@
+---
+import { getLiveEntry } from "astro:content";
+import Document from "../../../components/Document.astro";
+import { sanityImageAlt } from "../../../lib/content/image";
+import { isLiveEntryNotFound } from "../../../lib/content/live";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+const slug = Astro.params.slug;
+const result = await getLiveEntry("news", { locale: "en", slug: slug ?? "" });
+if (result.cacheHint) Astro.cache.set({ maxAge: 300, swr: 60, ...result.cacheHint });
+if (result.error) Astro.response.status = isLiveEntryNotFound(result.error) ? 404 : 502;
+if (!result.entry && !result.error) Astro.response.status = 404;
+const post = result.entry?.data;
+---
+
+<BaseLayout
+  locale="en"
+  title={post?.title ?? "News item not found"}
+  description={post?.excerpt ?? undefined}
+>
+  {post ? (
+    <Document
+      locale="en"
+      title={post.title}
+      summary={post.excerpt ?? undefined}
+      image={post.mainImage}
+      imageAlt={sanityImageAlt(post.mainImage)}
+      content={post.content}
+      publishedAt={post.publishedAt}
+    />
+  ) : (
+    <h1>
+      {result.error && !isLiveEntryNotFound(result.error)
+        ? "Content could not be loaded"
+        : "News item not found"}
+    </h1>
+  )}
+</BaseLayout>

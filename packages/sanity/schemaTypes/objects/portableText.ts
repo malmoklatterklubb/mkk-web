@@ -1,6 +1,17 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { UsersIcon } from "@sanity/icons";
-import { getLocalizedValue, validateLocalizedImageAlt } from "../lib/localization";
+import { getLocalizedValue } from "../lib/localization";
+
+function validateImageAlt(value: unknown, parent: unknown) {
+  const hasAsset =
+    typeof parent === "object" && parent !== null && "asset" in parent && Boolean(parent.asset);
+
+  return (
+    !hasAsset ||
+    (typeof value === "string" && value.trim()) ||
+    "Add alternative text for this image."
+  );
+}
 
 export const portableText = defineType({
   name: "portableText",
@@ -66,16 +77,14 @@ export const portableText = defineType({
         defineField({
           name: "alt",
           title: "Alternative text",
-          type: "internationalizedArrayString",
+          type: "string",
           validation: (rule) =>
-            rule
-              .custom((value, context) => validateLocalizedImageAlt(value, context.parent))
-              .warning(),
+            rule.custom((value, context) => validateImageAlt(value, context.parent)).warning(),
         }),
         defineField({
           name: "caption",
           title: "Caption",
-          type: "internationalizedArrayString",
+          type: "string",
         }),
       ],
     }),

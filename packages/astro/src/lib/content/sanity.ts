@@ -2,6 +2,7 @@ import type { LiveDataEntry } from "astro";
 import type { LiveLoader, Loader, LoaderContext } from "astro/loaders";
 import { sanityClient } from "sanity:client";
 import { defineQuery } from "groq";
+import type { CalendarFeed } from "./ical";
 import { locales, localizedSlug, resolveLocalizedValues, type Locale } from "./localization";
 
 const publishedSanityClient = sanityClient.withConfig({ perspective: "published" });
@@ -15,12 +16,36 @@ type LocalizedEntryFilter = { locale: Locale };
 type LocalizedCollectionFilter = { locale?: Locale };
 type LocalizedSlugFilter = { locale: Locale; slug: string };
 
+const PORTABLE_TEXT = `
+  content[]{
+    ...,
+    "value": value[]{
+      ...,
+      markDefs[]{
+        ...,
+        "internalLink": internalLink->{_type, slug}
+      },
+      _type == "buttonGroup" => {
+        ...,
+        buttons[]{
+          ...,
+          "destination": destination->{_type, slug}
+        }
+      },
+      _type == "todayBlock" => {
+        ...,
+        "calendarFeeds": calendarFeeds[]->{_id}
+      }
+    }
+  }
+`;
+
 const HOME_PAGE_QUERY = defineQuery(`*[_id == "homePage"][0]{
   _id,
   _updatedAt,
   title,
   introduction,
-  content,
+  ${PORTABLE_TEXT},
   seo
 }`);
 
@@ -70,7 +95,7 @@ const PAGES_QUERY =
   introduction,
   featuredImage,
   "parent": parent->{_id, title, slug},
-  content,
+  ${PORTABLE_TEXT},
   seo
 }`);
 
@@ -82,7 +107,7 @@ const PAGE_BY_SLUG_QUERY = defineQuery(`*[_type == "page" && slug[$locale].curre
   introduction,
   featuredImage,
   "parent": parent->{_id, title, slug},
-  content,
+  ${PORTABLE_TEXT},
   seo
 }`);
 
@@ -95,7 +120,7 @@ const NEWS_QUERY =
   publishedAt,
   mainImage,
   excerpt,
-  content,
+  ${PORTABLE_TEXT},
   seo
 }`);
 
@@ -107,8 +132,15 @@ const NEWS_BY_SLUG_QUERY = defineQuery(`*[_type == "post" && slug[$locale].curre
   publishedAt,
   mainImage,
   excerpt,
-  content,
+  ${PORTABLE_TEXT},
   seo
+}`);
+
+const CALENDAR_FEEDS_QUERY = defineQuery(`*[_type == "calendarFeed"] | order(_id asc){
+  _id,
+  _updatedAt,
+  feedUrl,
+  displayTitle
 }`);
 
 function cacheHint(document: SanityDocument, ...tags: string[]) {
@@ -279,4 +311,26 @@ export function pagesLoader() {
 
 export function newsLoader() {
   return localizedDocumentLoader("sanity-news", "news", NEWS_QUERY, NEWS_BY_SLUG_QUERY);
+}
+
+export async function getCalendarFeeds(locale: Locale): Promise<CalendarFeed[]> {
+  const documents = await publishedSanityClient.fetch<SanityDocument[]>(CALENDAR_FEEDS_QUERY);
+
+  return documents.flatMap((document) => {
+    if (typeof document.feedUrl !== "string") return [];
+
+    const localized = resolveLocalizedValues(document, locale) as Record<string, unknown>;
+    const updatedAt = new Date(document._updatedAt);
+
+    return [
+      {
+        id: document._id,
+        feedUrl: document.feedUrl,
+        ...(typeof localized.displayTitle === "string"
+          ? { displayTitle: localized.displayTitle }
+          : {}),
+        ...(Number.isNaN(updatedAt.valueOf()) ? {} : { updatedAt }),
+      },
+    ];
+  });
 }

@@ -1,4 +1,5 @@
 import { homePage } from "./documents/homePage";
+import { calendarFeed } from "./documents/calendarFeed";
 import { page } from "./documents/page";
 import { post } from "./documents/post";
 import { navItem, navItemChild } from "./objects/navItem";
@@ -24,6 +25,7 @@ import {
 
 export const schemaTypes = [
   homePage,
+  calendarFeed,
   page,
   post,
   portableText,

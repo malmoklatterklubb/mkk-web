@@ -1,0 +1,30 @@
+---
+import { destinationPath, localeFromPath } from "../lib/content/routes";
+
+interface Props {
+  node: {
+    markDef?: {
+      externalUrl?: unknown;
+      internalLink?: unknown;
+      linkType?: unknown;
+    };
+  };
+}
+
+const { node } = Astro.props;
+const markDef = node.markDef;
+const locale = localeFromPath(Astro.url.pathname);
+const href =
+  markDef?.linkType === "external" && typeof markDef.externalUrl === "string"
+    ? markDef.externalUrl
+    : destinationPath(markDef?.internalLink, locale);
+const external = markDef?.linkType === "external";
+---
+
+{href ? (
+  <a href={href} {...(external ? { rel: "noreferrer", target: "_blank" } : {})}>
+    <slot />
+  </a>
+) : (
+  <slot />
+)}

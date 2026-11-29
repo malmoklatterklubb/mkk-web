@@ -1,10 +1,16 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { LinkIcon } from "@sanity/icons";
-import {
-  getLocalizedValue,
-  hasLocalizedValue,
-  validateLocalizedImageAlt,
-} from "../lib/localization";
+
+function validateImageAlt(value: unknown, parent: unknown) {
+  const hasAsset =
+    typeof parent === "object" && parent !== null && "asset" in parent && Boolean(parent.asset);
+
+  return (
+    !hasAsset ||
+    (typeof value === "string" && value.trim()) ||
+    "Add alternative text for this image."
+  );
+}
 
 export const contentLink = defineType({
   name: "contentLink",
@@ -15,9 +21,8 @@ export const contentLink = defineType({
     defineField({
       name: "label",
       title: "Label",
-      type: "internationalizedArrayString",
-      validation: (rule) =>
-        rule.custom((value) => Boolean(hasLocalizedValue(value)) || "A Swedish label is required."),
+      type: "string",
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "destination",
@@ -32,7 +37,7 @@ export const contentLink = defineType({
       title: "label",
     },
     prepare({ title }) {
-      return { title: getLocalizedValue(title) ?? "Untitled link" };
+      return { title: title ?? "Untitled link" };
     },
   },
 });
@@ -46,9 +51,8 @@ export const buttonLink = defineType({
     defineField({
       name: "label",
       title: "Label",
-      type: "internationalizedArrayString",
-      validation: (rule) =>
-        rule.custom((value) => Boolean(hasLocalizedValue(value)) || "A Swedish label is required."),
+      type: "string",
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "destination",
@@ -79,7 +83,7 @@ export const buttonLink = defineType({
     },
     prepare({ title, type }) {
       return {
-        title: getLocalizedValue(title) ?? "Untitled button",
+        title: title ?? "Untitled button",
         subtitle: type === "primary" ? "Primary" : "Default",
       };
     },
@@ -94,11 +98,8 @@ export const cta = defineType({
     defineField({
       name: "heading",
       title: "Heading",
-      type: "internationalizedArrayString",
-      validation: (rule) =>
-        rule.custom(
-          (value) => Boolean(hasLocalizedValue(value)) || "A Swedish heading is required.",
-        ),
+      type: "string",
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "headingLevel",
@@ -117,9 +118,8 @@ export const cta = defineType({
     defineField({
       name: "content",
       title: "Content",
-      type: "internationalizedArrayText",
-      validation: (rule) =>
-        rule.custom((value) => Boolean(hasLocalizedValue(value)) || "Swedish content is required."),
+      type: "text",
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "links",
@@ -151,7 +151,7 @@ export const cta = defineType({
     },
     prepare({ title, type }) {
       return {
-        title: getLocalizedValue(title) ?? "Untitled CTA",
+        title: title ?? "Untitled CTA",
         subtitle: type ? `CTA: ${type}` : "CTA",
       };
     },
@@ -175,11 +175,9 @@ export const mediaBlock = defineType({
             defineField({
               name: "alt",
               title: "Alternative text",
-              type: "internationalizedArrayString",
+              type: "string",
               validation: (rule) =>
-                rule
-                  .custom((value, context) => validateLocalizedImageAlt(value, context.parent))
-                  .warning(),
+                rule.custom((value, context) => validateImageAlt(value, context.parent)).warning(),
             }),
           ],
         }),
@@ -194,7 +192,7 @@ export const mediaBlock = defineType({
     defineField({
       name: "heading",
       title: "Heading",
-      type: "internationalizedArrayString",
+      type: "string",
     }),
     defineField({
       name: "headingLevel",
@@ -212,7 +210,7 @@ export const mediaBlock = defineType({
     defineField({
       name: "content",
       title: "Content",
-      type: "internationalizedArrayText",
+      type: "text",
     }),
     defineField({
       name: "links",
@@ -228,7 +226,7 @@ export const mediaBlock = defineType({
     },
     prepare({ title, media }) {
       return {
-        title: getLocalizedValue(title) ?? "Media block",
+        title: title ?? "Media block",
         subtitle: "Media block",
         media,
       };
@@ -299,6 +297,13 @@ export const todayBlock = defineType({
     defineField({
       name: "title",
       type: "string",
+    }),
+    defineField({
+      name: "calendarFeeds",
+      title: "Calendar feeds",
+      type: "array",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "calendarFeed" }] })],
+      validation: (rule) => rule.min(1).required(),
     }),
   ],
 });

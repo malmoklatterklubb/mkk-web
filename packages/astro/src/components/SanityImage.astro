@@ -1,0 +1,24 @@
+---
+import { sanityImageUrl } from "../lib/content/image";
+
+interface Props {
+  alt?: string;
+  priority?: boolean;
+  value: unknown;
+  width?: number;
+}
+
+const { alt = "", priority = false, value, width = 1280 } = Astro.props;
+const src = sanityImageUrl(value, width);
+---
+
+{src && <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} />}
+
+<style>
+  img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    width: 100%;
+  }
+</style>

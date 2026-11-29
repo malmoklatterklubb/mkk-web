@@ -212,6 +212,9 @@ importers:
       '@sanity/client':
         specifier: ^7.20.0
         version: 7.28.0
+      '@sanity/image-url':
+        specifier: ^2.2.0
+        version: 2.2.0
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@netlify/blobs@10.7.13(supports-color@8.1.1))(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)

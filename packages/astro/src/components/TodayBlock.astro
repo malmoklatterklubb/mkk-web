@@ -1,0 +1,117 @@
+---
+import { getLiveCollection } from "astro:content";
+import { formatCalendarTime, stockholmDayRange } from "../lib/content/presentation";
+import { localeFromPath } from "../lib/content/routes";
+
+interface Props {
+  node: { title?: unknown; calendarFeeds?: unknown };
+}
+
+const { node } = Astro.props;
+const title = typeof node.title === "string" ? node.title : undefined;
+const feedIds = Array.isArray(node.calendarFeeds)
+  ? node.calendarFeeds.flatMap((feed) =>
+      typeof feed === "object" && feed !== null && "_id" in feed && typeof feed._id === "string"
+        ? [feed._id]
+        : [],
+    )
+  : [];
+const locale = localeFromPath(Astro.url.pathname);
+const labels =
+  locale === "en"
+    ? {
+        allDay: "All day",
+        empty: "No events today.",
+        failed: "Today's events could not be loaded.",
+        heading: "Today's events",
+      }
+    : {
+        allDay: "Hela dagen",
+        empty: "Inga aktiviteter idag.",
+        failed: "Dagens aktiviteter kunde inte laddas.",
+        heading: "Dagens aktiviteter",
+      };
+const result =
+  feedIds.length > 0
+    ? await getLiveCollection("calendarEvents", {
+        feedIds,
+        locale,
+        ...stockholmDayRange(),
+      })
+    : undefined;
+const events = result?.entries ?? [];
+---
+
+<section class="today" aria-label={title ?? labels.heading}>
+  <h2>{title ?? labels.heading}</h2>
+  {result?.error ? (
+    <p>{labels.failed}</p>
+  ) : events.length > 0 ? (
+    <ul>
+      {events.map((event) => {
+        const start = event.data.start;
+        const end = event.data.end;
+        const timing = event.data.allDay
+          ? labels.allDay
+          : start.dateTime && end.dateTime
+            ? `${formatCalendarTime(start.dateTime, locale)}–${formatCalendarTime(end.dateTime, locale)}`
+            : undefined;
+
+        return (
+          <li>
+            {timing && <time datetime={start.dateTime ?? start.date}>{timing}</time>}
+            <strong>{event.data.title}</strong>
+          </li>
+        );
+      })}
+    </ul>
+  ) : (
+    <p>{labels.empty}</p>
+  )}
+</section>
+
+<style>
+  .today {
+    border-left: 0.35rem solid #e46f32;
+    margin: 2.5rem 0 1rem;
+    padding-left: 1rem;
+  }
+
+  h2 {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+
+  li {
+    align-items: baseline;
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.3rem 0;
+  }
+
+  time {
+    color: #556258;
+    font-family: Arial, sans-serif;
+    font-size: 0.875rem;
+    min-width: 7rem;
+  }
+
+  p {
+    color: #556258;
+    margin: 0.75rem 0 0;
+  }
+
+  @media (max-width: 30rem) {
+    li {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+  }
+</style>

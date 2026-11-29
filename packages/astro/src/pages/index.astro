@@ -1,16 +1,33 @@
 ---
+import { getLiveEntry } from "astro:content";
+import Document from "../components/Document.astro";
+import { isLiveEntryNotFound } from "../lib/content/live";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const result = await getLiveEntry("homePages", { locale: "sv" });
+if (result.cacheHint) Astro.cache.set({ maxAge: 300, swr: 60, ...result.cacheHint });
+if (result.error) Astro.response.status = isLiveEntryNotFound(result.error) ? 404 : 502;
+if (!result.entry && !result.error) Astro.response.status = 404;
+const home = result.entry?.data;
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>Astro</title>
-  </head>
-  <body>
-    <h1>Astro</h1>
-  </body>
-</html>
+<BaseLayout
+  locale="sv"
+  title={home?.title ?? "Malmö Klätterklubb"}
+  description={home?.introduction ?? undefined}
+>
+  {home ? (
+    <Document
+      locale="sv"
+      title={home.title}
+      summary={home.introduction ?? undefined}
+      content={home.content}
+    />
+  ) : (
+    <h1>
+      {result.error && !isLiveEntryNotFound(result.error)
+        ? "Innehållet kunde inte laddas"
+        : "Sidan hittades inte"}
+    </h1>
+  )}
+</BaseLayout>

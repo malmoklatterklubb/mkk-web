@@ -1,0 +1,91 @@
+---
+import { getLiveCollection } from "astro:content";
+import SanityImage from "../../../components/SanityImage.astro";
+import { sanityImageAlt } from "../../../lib/content/image";
+import { formatDate } from "../../../lib/content/presentation";
+import { destinationPath } from "../../../lib/content/routes";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+const result = await getLiveCollection("news", { locale: "en" });
+if (result.cacheHint) Astro.cache.set({ maxAge: 300, swr: 60, ...result.cacheHint });
+if (result.error) Astro.response.status = 502;
+const posts = result.entries ?? [];
+---
+
+<BaseLayout locale="en" title="News">
+  <section class="news">
+    <header>
+      <h1>News</h1>
+    </header>
+    {result.error ? (
+      <p>Content could not be loaded.</p>
+    ) : posts.length > 0 ? (
+      <div class="grid">
+        {posts.map((post) => {
+          const href = destinationPath({ _type: "post", slug: post.data.slug }, "en");
+          return (
+            <article>
+              {post.data.mainImage && (
+                <SanityImage
+                  value={post.data.mainImage}
+                  alt={sanityImageAlt(post.data.mainImage)}
+                  width={720}
+                />
+              )}
+              <time datetime={post.data.publishedAt}>
+                {formatDate(post.data.publishedAt, "en")}
+              </time>
+              <h2>
+                <a href={href}>{post.data.title}</a>
+              </h2>
+              {post.data.excerpt && <p>{post.data.excerpt}</p>}
+            </article>
+          );
+        })}
+      </div>
+    ) : (
+      <p>There is no news yet.</p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .news {
+    margin-top: 4rem;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    letter-spacing: -0.055em;
+    line-height: 0.94;
+    margin: 0 0 3rem;
+  }
+  .grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  article {
+    border-top: 2px solid #17211c;
+    padding-top: 1rem;
+  }
+  time {
+    color: #556258;
+    display: block;
+    font-family: Arial, sans-serif;
+    font-size: 0.825rem;
+    margin-top: 1rem;
+  }
+  h2 {
+    font-size: 1.6rem;
+    line-height: 1.1;
+    margin: 0.5rem 0;
+  }
+  h2 a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  p {
+    margin: 0;
+  }
+</style>

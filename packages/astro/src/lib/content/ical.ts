@@ -1,12 +1,29 @@
 import type { LiveDataEntry } from "astro";
 import type { LiveLoader } from "astro/loaders";
 import ICAL from "ical.js";
-
-type CalendarKind = "booking" | "opening-hours";
+import type { Locale } from "./localization";
 
 type CalendarRange = {
   timeMin?: string;
   timeMax?: string;
+};
+
+export type CalendarEventEntryFilter = {
+  feedId: string;
+  eventId: string;
+  locale?: Locale;
+};
+
+export type CalendarEventsFilter = CalendarRange & {
+  feedIds?: string[];
+  locale?: Locale;
+};
+
+export type CalendarFeed = {
+  id: string;
+  feedUrl: string;
+  displayTitle?: string;
+  updatedAt?: Date;
 };
 
 type CalendarDate = {
@@ -16,7 +33,7 @@ type CalendarDate = {
 };
 
 export type CalendarEvent = {
-  calendar: CalendarKind;
+  calendarFeed: string;
   title: string;
   description?: string;
   location?: string;
@@ -27,9 +44,8 @@ export type CalendarEvent = {
   updated?: string;
 };
 
-type IcalLoaderOptions = {
-  calendar: CalendarKind;
-  url: string;
+type CalendarEventsLoaderOptions = {
+  getFeeds: (locale: Locale) => Promise<CalendarFeed[]>;
   fetch?: typeof globalThis.fetch;
 };
 
@@ -37,6 +53,11 @@ type ParsedEvent = {
   id: string;
   data: CalendarEvent;
   updated?: Date;
+};
+
+type LoadedCalendarFeed = {
+  feed: CalendarFeed;
+  events: ParsedEvent[];
 };
 
 function defaultRange(): Required<CalendarRange> {
@@ -81,7 +102,7 @@ function eventData(
   event: InstanceType<typeof ICAL.Event>,
   start: InstanceType<typeof ICAL.Time>,
   end: InstanceType<typeof ICAL.Time>,
-  calendar: CalendarKind,
+  feed: CalendarFeed,
   allDay = start.isDate,
 ) {
   const url = event.component.getFirstPropertyValue("url");
@@ -89,8 +110,8 @@ function eventData(
     propertyDate(event.component, "last-modified") ?? propertyDate(event.component, "dtstamp");
 
   return {
-    calendar,
-    title: event.summary,
+    calendarFeed: feed.id,
+    title: feed.displayTitle ?? event.summary,
     ...(event.description ? { description: event.description } : {}),
     ...(event.location ? { location: event.location } : {}),
     ...(typeof url === "string" ? { url } : {}),
@@ -105,7 +126,7 @@ function expandEvent(
   event: InstanceType<typeof ICAL.Event>,
   start: Date,
   end: Date,
-  calendar: CalendarKind,
+  feed: CalendarFeed,
 ): ParsedEvent[] {
   const status = event.component.getFirstPropertyValue("status");
   if (status === "CANCELLED" || event.isRecurrenceException()) return [];
@@ -118,7 +139,7 @@ function expandEvent(
     const updated =
       propertyDate(event.component, "last-modified") ?? propertyDate(event.component, "dtstamp");
     return [
-      { id: event.uid, data: eventData(event, event.startDate, event.endDate, calendar), updated },
+      { id: event.uid, data: eventData(event, event.startDate, event.endDate, feed), updated },
     ];
   }
 
@@ -145,7 +166,7 @@ function expandEvent(
         details.item,
         details.startDate,
         details.endDate,
-        calendar,
+        feed,
         event.startDate.isDate,
       ),
       updated,
@@ -155,81 +176,112 @@ function expandEvent(
   return entries;
 }
 
-function parseCalendar(
-  source: string,
-  range: CalendarRange,
-  calendar: CalendarKind,
-): ParsedEvent[] {
+function parseCalendar(source: string, range: CalendarRange, feed: CalendarFeed): ParsedEvent[] {
   const { start, end } = rangeDates(range);
   const calendarComponent = new ICAL.Component(ICAL.parse(source));
 
   return calendarComponent
     .getAllSubcomponents("vevent")
-    .flatMap((component) => expandEvent(new ICAL.Event(component), start, end, calendar))
-    .sort((first, second) => {
-      const firstStart = first.data.start.dateTime ?? first.data.start.date ?? "";
-      const secondStart = second.data.start.dateTime ?? second.data.start.date ?? "";
-      return firstStart.localeCompare(secondStart);
-    });
+    .flatMap((component) => expandEvent(new ICAL.Event(component), start, end, feed))
+    .sort(compareEvents);
 }
 
-function cacheHint(events: ParsedEvent[], calendar: CalendarKind) {
-  const lastModified = events.reduce<Date | undefined>((latest, event) => {
-    if (!event.updated) return latest;
-    return !latest || event.updated > latest ? event.updated : latest;
-  }, undefined);
+function compareEvents(first: ParsedEvent, second: ParsedEvent) {
+  const firstStart = first.data.start.dateTime ?? first.data.start.date ?? "";
+  const secondStart = second.data.start.dateTime ?? second.data.start.date ?? "";
+  return firstStart.localeCompare(secondStart);
+}
+
+function cacheHint(feeds: LoadedCalendarFeed[]) {
+  const lastModified = feeds
+    .flatMap(({ feed, events }) => [feed.updatedAt, ...events.map(({ updated }) => updated)])
+    .reduce<Date | undefined>((latest, updated) => {
+      if (!updated) return latest;
+      return !latest || updated > latest ? updated : latest;
+    }, undefined);
 
   return {
-    tags: ["ical", `ical:${calendar}`],
+    tags: ["ical", "calendar-feed", ...feeds.map(({ feed }) => `calendar-feed:${feed.id}`)],
     ...(lastModified ? { lastModified } : {}),
   };
 }
 
-export function icalLoader({
-  calendar,
-  url,
+export function calendarEventsLoader({
+  getFeeds,
   fetch: fetchImplementation = globalThis.fetch,
-}: IcalLoaderOptions): LiveLoader<CalendarEvent, { id: string }, CalendarRange> {
-  async function loadEvents(range: CalendarRange) {
-    const response = await fetchImplementation(url);
+}: CalendarEventsLoaderOptions): LiveLoader<
+  CalendarEvent,
+  CalendarEventEntryFilter,
+  CalendarEventsFilter
+> {
+  async function loadFeed(feed: CalendarFeed, filter: CalendarRange): Promise<LoadedCalendarFeed> {
+    const response = await fetchImplementation(feed.feedUrl);
     if (!response.ok) {
       throw new Error(`iCalendar feed returned ${response.status} ${response.statusText}.`);
     }
 
-    return parseCalendar(await response.text(), range, calendar);
+    return { feed, events: parseCalendar(await response.text(), filter, feed) };
   }
 
-  function entry(event: ParsedEvent): LiveDataEntry<CalendarEvent> {
+  async function loadEvents(filter: CalendarEventsFilter): Promise<LoadedCalendarFeed[]> {
+    const feeds = (await getFeeds(filter.locale ?? "sv")).filter(
+      (feed) => !filter.feedIds || filter.feedIds.includes(feed.id),
+    );
+    const results = await Promise.allSettled(feeds.map((feed) => loadFeed(feed, filter)));
+    const loaded = results.flatMap((result) =>
+      result.status === "fulfilled" ? [result.value] : [],
+    );
+
+    if (feeds.length > 0 && loaded.length === 0) {
+      const failure = results.find((result) => result.status === "rejected");
+      throw failure?.reason ?? new Error("Could not load any calendar feeds.");
+    }
+
+    return loaded;
+  }
+
+  function entry(feed: CalendarFeed, event: ParsedEvent): LiveDataEntry<CalendarEvent> {
     return {
-      id: event.id,
+      id: `${feed.id}:${event.id}`,
       data: event.data,
       cacheHint: {
-        ...cacheHint([event], calendar),
-        tags: ["ical", `ical:${calendar}`, `ical:${calendar}:${event.id}`],
+        ...cacheHint([{ feed, events: [event] }]),
+        tags: [
+          "ical",
+          "calendar-feed",
+          `calendar-feed:${feed.id}`,
+          `calendar-event:${feed.id}:${event.id}`,
+        ],
       },
     };
   }
 
   return {
-    name: `ical-${calendar}`,
+    name: "ical-calendar-events",
     async loadEntry({ filter }) {
       try {
-        const events = await loadEvents({});
-        const event = events.find((item) => item.id === filter.id);
-        return event ? entry(event) : undefined;
+        const feeds = await loadEvents({ locale: filter.locale, feedIds: [filter.feedId] });
+        const feed = feeds.find((item) => item.feed.id === filter.feedId);
+        const event = feed?.events.find((item) => item.id === filter.eventId);
+        return feed && event ? entry(feed.feed, event) : undefined;
       } catch (cause) {
-        return { error: new Error(`Could not load the ${calendar} calendar event.`, { cause }) };
+        return { error: new Error("Could not load the calendar event.", { cause }) };
       }
     },
     async loadCollection({ filter }) {
       try {
-        const events = await loadEvents(filter ?? {});
+        const feeds = await loadEvents(filter ?? {});
+        const events = feeds.flatMap(({ feed, events }) =>
+          events.map((event) => ({ feed, event })),
+        );
         return {
-          entries: events.map(entry),
-          cacheHint: cacheHint(events, calendar),
+          entries: events
+            .sort((first, second) => compareEvents(first.event, second.event))
+            .map(({ feed, event }) => entry(feed, event)),
+          cacheHint: cacheHint(feeds),
         };
       } catch (cause) {
-        return { error: new Error(`Could not load the ${calendar} calendar.`, { cause }) };
+        return { error: new Error("Could not load calendar events.", { cause }) };
       }
     },
   };
