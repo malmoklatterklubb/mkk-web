@@ -1,20 +1,17 @@
 ---
 import { getLiveCollection } from "astro:content";
-import {
-  formatCalendarTime,
-  stockholmDayRange,
-  todayBlockLabels,
-} from "../lib/content/presentation";
+import type { TodayBlockLabels } from "@mkk-web/shared";
+import { formatCalendarTime, stockholmDayRange } from "../lib/content/presentation";
 import type { ContentLocale } from "../lib/content/routes";
 
 interface Props {
   title?: string;
   feedIds: string[];
+  labels: TodayBlockLabels;
   locale: ContentLocale;
 }
 
-const { title, feedIds, locale } = Astro.props;
-const labels = todayBlockLabels(locale);
+const { title, feedIds, labels, locale } = Astro.props;
 const result =
   feedIds.length > 0
     ? await getLiveCollection("calendarEvents", {
@@ -46,6 +43,10 @@ const events = result?.entries ?? [];
 
         return (
           <li>
+            <span
+              aria-hidden="true"
+              class:list={["event-dot", `event-dot--${event.data.color ?? "neutral"}`]}
+            />
             {timing && <time datetime={start.dateTime ?? start.date}>{timing}</time>}
             <strong>{event.data.title}</strong>
           </li>
@@ -83,6 +84,43 @@ const events = result?.entries ?? [];
     padding: 0.3rem 0;
   }
 
+  .event-dot {
+    align-self: center;
+    background: #9ea9a1;
+    border-radius: 50%;
+    flex: 0 0 0.5rem;
+    height: 0.5rem;
+    width: 0.5rem;
+  }
+
+  .event-dot--red {
+    background: #d22f27;
+  }
+
+  .event-dot--orange {
+    background: #e8751a;
+  }
+
+  .event-dot--yellow {
+    background: #c9a227;
+  }
+
+  .event-dot--green {
+    background: #2f9e44;
+  }
+
+  .event-dot--blue {
+    background: #2f6fed;
+  }
+
+  .event-dot--indigo {
+    background: #5b4bd6;
+  }
+
+  .event-dot--violet {
+    background: #9c36b5;
+  }
+
   time {
     color: #556258;
     font-family: Arial, sans-serif;
@@ -98,8 +136,15 @@ const events = result?.entries ?? [];
   @media (max-width: 30rem) {
     li {
       align-items: flex-start;
-      flex-direction: column;
-      gap: 0.1rem;
+      display: grid;
+      gap: 0.1rem 0.75rem;
+      grid-template-columns: 0.5rem 1fr;
+    }
+
+    .event-dot {
+      align-self: start;
+      grid-row: 1 / span 2;
+      margin-top: 0.4rem;
     }
   }
 </style>

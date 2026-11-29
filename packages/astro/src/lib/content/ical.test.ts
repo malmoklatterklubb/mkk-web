@@ -34,6 +34,7 @@ describe("calendarEventsLoader", () => {
         {
           id: "feed-1",
           feedUrl: "https://example.com/calendar.ics",
+          color: "green",
           displayTitle: "Klättring",
         },
       ],
@@ -55,7 +56,7 @@ describe("calendarEventsLoader", () => {
     expect(result.entries).toMatchObject([
       {
         id: "feed-1:booking-1",
-        data: { calendarFeed: "feed-1", allDay: false, title: "Klättring" },
+        data: { calendarFeed: "feed-1", allDay: false, color: "green", title: "Klättring" },
       },
       {
         id: "feed-1:open-hours:20261129",
@@ -94,6 +95,7 @@ describe("calendarEventsLoader", () => {
 
     if ("error" in result) throw result.error;
     expect(result.entries[0]?.data.title).toBe("Private booking");
+    expect(result.entries[0]?.data.color).toBeUndefined();
   });
 
   it("loads only the calendar feeds selected by a Today block", async () => {

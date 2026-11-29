@@ -1,3 +1,8 @@
+import {
+  TODAY_BLOCK_LABEL_DEFAULTS,
+  todayBlockLabelKeys,
+  type TodayBlockLabels,
+} from "@mkk-web/shared";
 import type { ContentLocale } from "./routes";
 
 const STOCKHOLM_TIME_ZONE = "Europe/Stockholm";
@@ -56,22 +61,22 @@ export function formatCalendarTime(value: string, locale: ContentLocale) {
   }).format(date);
 }
 
-export function todayBlockLabels(locale: ContentLocale) {
-  return locale === "en"
-    ? {
-        allDay: "All day",
-        empty: "No events today.",
-        failed: "Today's events could not be loaded.",
-        heading: "Today's events",
-        loading: "Loading today's events…",
-      }
-    : {
-        allDay: "Hela dagen",
-        empty: "Inga aktiviteter idag.",
-        failed: "Dagens aktiviteter kunde inte laddas.",
-        heading: "Dagens aktiviteter",
-        loading: "Laddar dagens aktiviteter…",
-      };
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function resolveTodayBlockLabels(value: unknown, locale: ContentLocale): TodayBlockLabels {
+  const labels = isRecord(value) ? value : {};
+
+  return Object.fromEntries(
+    todayBlockLabelKeys.map((key) => {
+      const label = labels[key];
+      return [
+        key,
+        typeof label === "string" && label.trim() ? label : TODAY_BLOCK_LABEL_DEFAULTS[locale][key],
+      ];
+    }),
+  ) as TodayBlockLabels;
 }
 
 export function stockholmDayRange(value = new Date()) {

@@ -1,4 +1,5 @@
 import { CalendarIcon } from "@sanity/icons";
+import { calendarColorKeys } from "@mkk-web/shared";
 import { defineField, defineType } from "sanity";
 import { getLocalizedValue } from "../lib/localization";
 
@@ -20,6 +21,20 @@ export const calendarFeed = defineType({
       description: "Use a public ICS URL. Do not paste a private calendar address.",
       type: "url",
       validation: (rule) => rule.required().uri({ scheme: ["https"] }),
+    }),
+    defineField({
+      name: "color",
+      title: "Event color",
+      description: "Used to distinguish events from this feed on the website.",
+      type: "string",
+      options: {
+        list: calendarColorKeys.map((value) => ({
+          title: value.charAt(0).toUpperCase() + value.slice(1),
+          value,
+        })),
+        layout: "radio",
+      },
+      initialValue: "blue",
     }),
     defineField({
       name: "displayTitle",

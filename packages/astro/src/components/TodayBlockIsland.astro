@@ -1,11 +1,11 @@
 ---
 import { localeFromPath, type ContentLocale } from "../lib/content/routes";
-import { todayBlockLabels } from "../lib/content/presentation";
+import { resolveTodayBlockLabels } from "../lib/content/presentation";
 import TodayBlock from "./TodayBlock.astro";
 import TodayBlockFallback from "./TodayBlockFallback.astro";
 
 interface Props {
-  node: { title?: unknown; calendarFeeds?: unknown };
+  node: { title?: unknown; calendarFeeds?: unknown; labels?: unknown };
 }
 
 const { node } = Astro.props;
@@ -18,9 +18,9 @@ const feedIds = Array.isArray(node.calendarFeeds)
     )
   : [];
 const locale: ContentLocale = localeFromPath(Astro.url.pathname);
-const labels = todayBlockLabels(locale);
+const labels = resolveTodayBlockLabels(node.labels, locale);
 ---
 
-<TodayBlock title={title} feedIds={feedIds} locale={locale} server:defer>
-  <TodayBlockFallback slot="fallback" title={title ?? labels.heading} locale={locale} />
+<TodayBlock title={title} feedIds={feedIds} locale={locale} labels={labels} server:defer>
+  <TodayBlockFallback slot="fallback" title={title ?? labels.heading} labels={labels} />
 </TodayBlock>

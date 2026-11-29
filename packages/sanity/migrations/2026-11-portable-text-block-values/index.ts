@@ -1,3 +1,4 @@
+import { TODAY_BLOCK_LABEL_DEFAULTS, todayBlockLabelKeys } from "@mkk-web/shared";
 import { at, defineMigration, set } from "sanity/migrate";
 
 type DocumentValue = Record<string, unknown>;
@@ -16,6 +17,23 @@ function localizedValue(value: unknown, locale: Locale) {
     values.find((item) => item.language === "sv" || item._key === "sv");
 
   return localized && "value" in localized ? localized.value : undefined;
+}
+
+function withTodayBlockLabels(value: unknown, locale: Locale) {
+  if (!isObject(value) || value._type !== "todayBlock") return value;
+
+  const labels = isObject(value.labels) ? { ...value.labels } : {};
+  let changed = !isObject(value.labels);
+
+  for (const key of todayBlockLabelKeys) {
+    const label = labels[key];
+    if (typeof label === "string" && label.trim()) continue;
+
+    labels[key] = TODAY_BLOCK_LABEL_DEFAULTS[locale][key];
+    changed = true;
+  }
+
+  return changed ? { ...value, labels } : value;
 }
 
 function plainLinks(value: unknown, locale: Locale) {
@@ -58,6 +76,8 @@ function plainBlock(value: unknown, locale: Locale) {
       block.media = block.media.map((media) => plainBlock(media, locale));
     }
   }
+
+  if (block._type === "todayBlock") return withTodayBlockLabels(block, locale);
 
   return block;
 }

@@ -1,3 +1,4 @@
+import { calendarColorKeys } from "@mkk-web/shared";
 import { describe, expect, it } from "vitest";
 import { schemaTypes } from "./index";
 
@@ -26,6 +27,22 @@ describe("schemaTypes", () => {
       | undefined;
 
     return type?.of?.map(({ type }) => type) ?? [];
+  }
+
+  type TestSchemaField = {
+    name: string;
+    type?: string;
+    initialValue?: unknown;
+    options?: { list?: { title: string; value: string }[] };
+    fields?: TestSchemaField[];
+  };
+
+  function nestedField(typeName: string, fieldName: string) {
+    const type = schemaTypes.find(({ name }) => name === typeName) as
+      | { fields?: TestSchemaField[] }
+      | undefined;
+
+    return type?.fields?.find(({ name }) => name === fieldName);
   }
 
   it("registers the planned content architecture", () => {
@@ -67,6 +84,14 @@ describe("schemaTypes", () => {
     expect(fieldType("section", "description")).toBe("internationalizedArrayPortableText");
     expect(fieldType("role", "title")).toBe("internationalizedArrayString");
     expect(fieldType("calendarFeed", "displayTitle")).toBe("internationalizedArrayString");
+  });
+
+  it("offers predefined event colors for calendar feeds", () => {
+    const color = nestedField("calendarFeed", "color");
+
+    expect(color?.type).toBe("string");
+    expect(color?.options?.list?.map(({ value }) => value)).toEqual([...calendarColorKeys]);
+    expect(color?.initialValue).toBe("blue");
   });
 
   it("limits site navigation to pages with optional nested pages", () => {
@@ -123,8 +148,24 @@ describe("schemaTypes", () => {
     expect(fieldType("newsList", "postCount")).toBe("number");
     expect(fieldNames("buttonGroup")).toEqual(["buttons"]);
     expect(fieldType("buttonGroup", "buttons")).toBe("array");
-    expect(fieldNames("todayBlock")).toEqual(["title", "calendarFeeds"]);
+    expect(fieldNames("todayBlock")).toEqual(["title", "calendarFeeds", "labels"]);
     expect(fieldType("todayBlock", "calendarFeeds")).toBe("array");
     expect(fieldNames("calendarBlock")).toEqual(["internal"]);
+  });
+
+  it("stores editable plain labels on today blocks", () => {
+    const labels = nestedField("todayBlock", "labels");
+    const fields = (labels?.fields ?? []) as { name: string; type: string }[];
+
+    expect(labels?.type).toBe("object");
+    expect(fields.map(({ name }) => name)).toEqual([
+      "heading",
+      "allDay",
+      "empty",
+      "failed",
+      "loading",
+    ]);
+    expect(fields.every(({ type }) => type === "string")).toBe(true);
+    expect(labels?.initialValue).toBeUndefined();
   });
 });

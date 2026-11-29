@@ -4,7 +4,7 @@ test("renders Swedish and English home pages", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Klättra i Malmö");
   await expect(page.getByRole("heading", { level: 1, name: "Klättra i Malmö" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Händer i hallen idag" })).toBeVisible();
+  await expect(page.locator("section.today h2").first()).toBeVisible();
 
   await page.goto("/en/");
   await expect(page).toHaveTitle("Climb in Malmö");
@@ -19,7 +19,7 @@ test("defers the Today block as a server island", async ({ page }) => {
   });
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 2, name: "Händer i hallen idag" })).toBeVisible();
+  await expect(page.locator("section.today h2").first()).toBeVisible();
   await expect.poll(() => islandRequests.length).toBeGreaterThan(0);
 });
 
@@ -27,7 +27,8 @@ test("shows a fallback while the Today block island is loading", async ({ page }
   await page.route("**/_server-islands/**", (route) => route.abort());
 
   await page.goto("/");
-  await expect(page.getByText("Laddar dagens aktiviteter…")).toBeVisible();
+  await expect(page.locator('section[aria-busy="true"]')).toBeVisible();
+  await expect(page.locator("section.today h2").first()).toBeVisible();
 });
 
 test("renders localized pages and news", async ({ page }) => {

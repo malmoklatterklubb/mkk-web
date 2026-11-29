@@ -1,5 +1,11 @@
+import { TODAY_BLOCK_LABEL_DEFAULTS } from "@mkk-web/shared";
 import { describe, expect, it } from "vitest";
-import { formatCalendarTime, formatDate, stockholmDayRange } from "./presentation";
+import {
+  formatCalendarTime,
+  formatDate,
+  resolveTodayBlockLabels,
+  stockholmDayRange,
+} from "./presentation";
 
 describe("formatDate", () => {
   it("formats dates for each supported locale", () => {
@@ -25,5 +31,33 @@ describe("formatDate", () => {
       timeMin: "2026-10-24T22:00:00.000Z",
       timeMax: "2026-10-25T23:00:00.000Z",
     });
+  });
+});
+
+describe("resolveTodayBlockLabels", () => {
+  it("uses the shared defaults when labels are missing", () => {
+    expect(resolveTodayBlockLabels(undefined, "sv")).toEqual(TODAY_BLOCK_LABEL_DEFAULTS.sv);
+    expect(resolveTodayBlockLabels(undefined, "en")).toEqual(TODAY_BLOCK_LABEL_DEFAULTS.en);
+  });
+
+  it("uses stored plain strings without translating them", () => {
+    const labels = { heading: "Custom heading", empty: "   " };
+
+    expect(resolveTodayBlockLabels(labels, "sv").heading).toBe("Custom heading");
+    expect(resolveTodayBlockLabels(labels, "en")).toEqual({
+      ...TODAY_BLOCK_LABEL_DEFAULTS.en,
+      heading: "Custom heading",
+    });
+  });
+
+  it("ignores legacy localized label arrays", () => {
+    const labels = {
+      heading: [
+        { _key: "sv", language: "sv", value: "SV rubrik" },
+        { _key: "en", language: "en", value: "EN heading" },
+      ],
+    };
+
+    expect(resolveTodayBlockLabels(labels, "en")).toEqual(TODAY_BLOCK_LABEL_DEFAULTS.en);
   });
 });

@@ -1,14 +1,12 @@
 ---
-import { todayBlockLabels } from "../lib/content/presentation";
-import type { ContentLocale } from "../lib/content/routes";
+import type { TodayBlockLabels } from "@mkk-web/shared";
 
 interface Props {
   title: string;
-  locale: ContentLocale;
+  labels: TodayBlockLabels;
 }
 
-const { title, locale } = Astro.props;
-const labels = todayBlockLabels(locale);
+const { title, labels } = Astro.props;
 ---
 
 <section class="today" aria-busy="true" aria-label={title}>

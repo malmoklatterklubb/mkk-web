@@ -1,3 +1,4 @@
+import { calendarColorKeys } from "@mkk-web/shared";
 import { defineLiveCollection } from "astro:content";
 import { z } from "astro/zod";
 import { calendarEventsLoader } from "./lib/content/ical";
@@ -55,6 +56,7 @@ const news = defineLiveCollection({
 const calendarEvent = z.object({
   calendarFeed: z.string(),
   title: z.string(),
+  color: z.enum(calendarColorKeys).optional(),
   description: z.string().optional(),
   location: z.string().optional(),
   url: z.string().optional(),

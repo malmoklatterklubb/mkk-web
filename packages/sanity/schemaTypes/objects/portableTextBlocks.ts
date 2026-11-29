@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { LinkIcon } from "@sanity/icons";
+import { type TodayBlockLabelKey } from "@mkk-web/shared";
 
 function validateImageAlt(value: unknown, parent: unknown) {
   const hasAsset =
@@ -10,6 +11,15 @@ function validateImageAlt(value: unknown, parent: unknown) {
     (typeof value === "string" && value.trim()) ||
     "Add alternative text for this image."
   );
+}
+
+function labelField(name: TodayBlockLabelKey, title: string) {
+  return defineField({
+    name,
+    title,
+    type: "string",
+    description: "Leave blank to use the default text for this language.",
+  });
 }
 
 export const contentLink = defineType({
@@ -304,6 +314,18 @@ export const todayBlock = defineType({
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "calendarFeed" }] })],
       validation: (rule) => rule.min(1).required(),
+    }),
+    defineField({
+      name: "labels",
+      title: "Texts",
+      type: "object",
+      fields: [
+        labelField("heading", "Block heading"),
+        labelField("allDay", "All-day label"),
+        labelField("empty", "No events message"),
+        labelField("failed", "Loading error message"),
+        labelField("loading", "Loading message"),
+      ],
     }),
   ],
 });

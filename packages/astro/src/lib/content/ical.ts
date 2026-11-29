@@ -1,3 +1,4 @@
+import type { CalendarColorKey } from "@mkk-web/shared";
 import type { LiveDataEntry } from "astro";
 import type { LiveLoader } from "astro/loaders";
 import ICAL from "ical.js";
@@ -22,6 +23,7 @@ export type CalendarEventsFilter = CalendarRange & {
 export type CalendarFeed = {
   id: string;
   feedUrl: string;
+  color?: CalendarColorKey;
   displayTitle?: string;
   updatedAt?: Date;
 };
@@ -35,6 +37,7 @@ type CalendarDate = {
 export type CalendarEvent = {
   calendarFeed: string;
   title: string;
+  color?: CalendarColorKey;
   description?: string;
   location?: string;
   url?: string;
@@ -112,6 +115,7 @@ function eventData(
   return {
     calendarFeed: feed.id,
     title: feed.displayTitle ?? event.summary,
+    ...(feed.color ? { color: feed.color } : {}),
     ...(event.description ? { description: event.description } : {}),
     ...(event.location ? { location: event.location } : {}),
     ...(typeof url === "string" ? { url } : {}),
