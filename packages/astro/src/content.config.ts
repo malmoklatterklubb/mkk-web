@@ -15,6 +15,7 @@ const siteSettings = defineCollection({
     locale,
     siteTitle: z.string(),
     siteDescription: z.string().nullish(),
+    homePage: linkedPage.nullish(),
     contactInfo: z
       .object({
         email: z.string().optional(),

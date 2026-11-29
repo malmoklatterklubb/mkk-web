@@ -6,7 +6,6 @@ export const supportedLanguages = [
 ];
 
 export const localizedDocumentTypes = [
-  "homePage",
   "page",
   "post",
   "person",

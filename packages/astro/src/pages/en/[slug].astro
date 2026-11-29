@@ -11,6 +11,7 @@ if (result.cacheHint) Astro.cache.set({ maxAge: 300, swr: 60, ...result.cacheHin
 if (result.error) Astro.response.status = isLiveEntryNotFound(result.error) ? 404 : 502;
 if (!result.entry && !result.error) Astro.response.status = 404;
 const page = result.entry?.data;
+if (page?.isHomePage) return Astro.redirect("/en/", 308);
 ---
 
 <BaseLayout

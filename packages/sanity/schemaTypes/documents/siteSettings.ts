@@ -25,6 +25,15 @@ export const siteSettings = defineType({
       type: "internationalizedArrayText",
     }),
     defineField({
+      name: "homePage",
+      title: "Home page",
+      description:
+        "Select the page shown at the site root. Its slug is not used for the home route.",
+      type: "reference",
+      to: [{ type: "page" }],
+      options: { disableNew: true },
+    }),
+    defineField({
       name: "contactInfo",
       title: "Contact information",
       type: "object",

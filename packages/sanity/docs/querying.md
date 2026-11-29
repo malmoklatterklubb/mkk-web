@@ -6,7 +6,7 @@ This repository contains the Sanity Studio schema. The Astro frontend lives in t
 
 | Type           | Purpose                                                     |
 | -------------- | ----------------------------------------------------------- |
-| `homePage`     | Singleton content for the homepage                          |
+| `homePage`     | Legacy homepage document retained during migration          |
 | `siteSettings` | Singleton shared title, contact information, and navigation |
 | `page`         | General editorial pages                                     |
 | `post`         | News articles                                               |
@@ -15,6 +15,8 @@ This repository contains the Sanity Studio schema. The Astro frontend lives in t
 | `role`         | Reusable roles, optionally belonging to a section           |
 
 Events are managed in Fienta and are not modelled in this Studio.
+
+The homepage is an ordinary `page` selected by the `siteSettings.homePage` reference. The old `homePage` document type is retained only while existing content is migrated.
 
 ## Portable Text
 
@@ -74,11 +76,11 @@ Images, references, person names, contact details, dates, roles, `recruiting`, s
 Slugs use `{sv: {current}, en: {current}}`. Swedish and English routes must use separate queries:
 
 ```groq
-// Swedish route: /{slug}
-*[_type == "page" && slug.sv.current == $slug][0]
+// Swedish route: /{slug}; exclude the page selected as the homepage.
+*[_type == "page" && slug.sv.current == $slug && _id != *[_id == "siteSettings"][0].homePage._ref][0]
 
-// English route: /en/{slug}
-*[_type == "page" && slug.en.current == $slug][0]
+// English route: /en/{slug}; exclude the page selected as the homepage.
+*[_type == "page" && slug.en.current == $slug && _id != *[_id == "siteSettings"][0].homePage._ref][0]
 ```
 
 Never fall back from an English slug lookup to Swedish. An English route exists only when `slug.en.current` is defined. Individual English fields may fall back to Swedish after the route has resolved.

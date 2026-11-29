@@ -7,8 +7,8 @@ test("renders Swedish and English home pages", async ({ page }) => {
   await expect(page.locator("section.today h2").first()).toBeVisible();
 
   await page.goto("/en/");
-  await expect(page).toHaveTitle("Climb in Malmö");
-  await expect(page.getByRole("heading", { level: 1, name: "Climb in Malmö" })).toBeVisible();
+  await expect(page).toHaveTitle("Malmö Klätterklubb");
+  await expect(page.getByRole("heading", { level: 1, name: "Malmö Klätterklubb" })).toBeVisible();
 });
 
 test("defers the Today block as a server island", async ({ page }) => {
@@ -73,4 +73,14 @@ test("returns 404 for unavailable localized content", async ({ page }) => {
   const response = await page.goto("/finns-inte/");
 
   expect(response?.status()).toBe(404);
+});
+
+test("redirects the selected home page slug to the localized home route", async ({ page }) => {
+  await page.goto("/hem/");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Klättra i Malmö" })).toBeVisible();
+
+  await page.goto("/en/home/");
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Malmö Klätterklubb" })).toBeVisible();
 });

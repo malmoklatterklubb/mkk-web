@@ -108,6 +108,10 @@ describe("schemaTypes", () => {
     expect(fieldNames("siteSettings")).toContain("footerLinkGroups");
   });
 
+  it("selects the homepage through a page reference", () => {
+    expect(fieldType("siteSettings", "homePage")).toBe("reference");
+  });
+
   it("keeps Portable Text block link labels scoped to their localized parent field", () => {
     expect(fieldNames("contentLink")).toEqual(["label", "destination"]);
     expect(fieldType("contentLink", "label")).toBe("string");

@@ -25,6 +25,7 @@ const pages = defineLiveCollection({
     locale,
     title: z.string(),
     slug: z.string().nullish(),
+    isHomePage: z.boolean().optional(),
     introduction: z.string().nullish(),
     featuredImage: sanityImage,
     parent: z

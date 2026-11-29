@@ -4,6 +4,7 @@ import type { LiveLoader, Loader, LoaderContext } from "astro/loaders";
 import { sanityClient } from "sanity:client";
 import { defineQuery } from "groq";
 import type { CalendarFeed } from "./ical";
+import { selectHomePage, type HomePageSource } from "./homePage";
 import { locales, localizedSlug, resolveLocalizedValues, type Locale } from "./localization";
 
 const publishedSanityClient = sanityClient.withConfig({ perspective: "published" });
@@ -75,13 +76,21 @@ const PORTABLE_TEXT = `
   }
 `;
 
-const HOME_PAGE_QUERY = defineQuery(`*[_id == "homePage"][0]{
+const HOME_PAGE_FIELDS = `
   _id,
   _updatedAt,
   title,
+  slug,
   introduction,
   ${PORTABLE_TEXT},
   seo
+`;
+
+const HOME_PAGE_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
+  _id,
+  _updatedAt,
+  "homePage": homePage->{${HOME_PAGE_FIELDS}},
+  "legacyHomePage": *[_id == "homePage"][0]{${HOME_PAGE_FIELDS}}
 }`);
 
 const SITE_SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
@@ -90,6 +99,7 @@ const SITE_SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
   siteTitle,
   siteDescription,
   contactInfo,
+  "homePage": homePage->{_id, title, slug},
   "navigation": navigation[]{
     _key,
     "page": page->{_id, title, slug},
@@ -122,7 +132,7 @@ const COMMITTEES_QUERY = defineQuery(`*[_type == "section"] | order(_id asc){
 }`);
 
 const PAGES_QUERY =
-  defineQuery(`*[_type == "page" && defined(slug[$locale].current)] | order(_id asc){
+  defineQuery(`*[_type == "page" && defined(slug[$locale].current) && !(_id == *[_id == "siteSettings"][0].homePage._ref)] | order(_id asc){
   _id,
   _updatedAt,
   title,
@@ -137,6 +147,7 @@ const PAGES_QUERY =
 const PAGE_BY_SLUG_QUERY = defineQuery(`*[_type == "page" && slug[$locale].current == $slug][0]{
   _id,
   _updatedAt,
+  "isHomePage": _id == *[_id == "siteSettings"][0].homePage._ref,
   title,
   slug,
   introduction,
@@ -282,20 +293,26 @@ export function homePageLoader(): LiveLoader<Record<string, unknown>, LocalizedE
     name: "sanity-home-page",
     async loadEntry({ filter }) {
       try {
-        const document = await publishedSanityClient.fetch<SanityDocument | null>(HOME_PAGE_QUERY);
-        return document ? liveEntry(document, filter.locale, "home-page") : undefined;
+        const source = await publishedSanityClient.fetch<HomePageSource | null>(HOME_PAGE_QUERY);
+        const document = selectHomePage(source);
+        return document
+          ? liveEntry(document, filter.locale, "home-page", "site-settings", `page:${document._id}`)
+          : undefined;
       } catch (cause) {
         return { error: sanityError("Could not load the home page from Sanity.", cause) };
       }
     },
     async loadCollection() {
       try {
-        const document = await publishedSanityClient.fetch<SanityDocument | null>(HOME_PAGE_QUERY);
+        const source = await publishedSanityClient.fetch<HomePageSource | null>(HOME_PAGE_QUERY);
+        const document = selectHomePage(source);
         if (!document) return { entries: [] };
 
         return {
-          entries: locales.map((locale) => liveEntry(document, locale, "home-page")),
-          cacheHint: cacheHint(document, "home-page"),
+          entries: locales.map((locale) =>
+            liveEntry(document, locale, "home-page", "site-settings", `page:${document._id}`),
+          ),
+          cacheHint: cacheHint(document, "home-page", "site-settings", `page:${document._id}`),
         };
       } catch (cause) {
         return { error: sanityError("Could not load the home page from Sanity.", cause) };
@@ -309,6 +326,7 @@ function localizedDocumentLoader(
   collectionTag: string,
   collectionQuery: string,
   entryQuery: string,
+  ...dependencyTags: string[]
 ): LiveLoader<Record<string, unknown>, LocalizedSlugFilter, LocalizedCollectionFilter> {
   return {
     name,
@@ -318,7 +336,9 @@ function localizedDocumentLoader(
           entryQuery,
           filter,
         );
-        return document ? liveEntry(document, filter.locale, collectionTag) : undefined;
+        return document
+          ? liveEntry(document, filter.locale, collectionTag, ...dependencyTags)
+          : undefined;
       } catch (cause) {
         return { error: sanityError(`Could not load ${collectionTag} from Sanity.`, cause) };
       }
@@ -331,8 +351,10 @@ function localizedDocumentLoader(
           locale,
         });
         return {
-          entries: documents.map((document) => liveEntry(document, locale, collectionTag)),
-          cacheHint: { tags: ["sanity", collectionTag] },
+          entries: documents.map((document) =>
+            liveEntry(document, locale, collectionTag, ...dependencyTags),
+          ),
+          cacheHint: { tags: ["sanity", collectionTag, ...dependencyTags] },
         };
       } catch (cause) {
         return { error: sanityError(`Could not load ${collectionTag} from Sanity.`, cause) };
@@ -342,7 +364,13 @@ function localizedDocumentLoader(
 }
 
 export function pagesLoader() {
-  return localizedDocumentLoader("sanity-pages", "pages", PAGES_QUERY, PAGE_BY_SLUG_QUERY);
+  return localizedDocumentLoader(
+    "sanity-pages",
+    "pages",
+    PAGES_QUERY,
+    PAGE_BY_SLUG_QUERY,
+    "site-settings",
+  );
 }
 
 export function newsLoader() {

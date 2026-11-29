@@ -54,15 +54,15 @@ The studio will be available at `http://localhost:3333`.
 
 Content types are defined in `schemaTypes/`:
 
-| Schema         | Description                                       |
-| -------------- | ------------------------------------------------- |
-| `page`         | Generic content pages                             |
-| `post`         | News articles                                     |
-| `person`       | People involved in the club                       |
-| `section`      | Club sections, such as courses or IT              |
-| `role`         | Reusable roles, optionally belonging to a section |
-| `homePage`     | Homepage singleton                                |
-| `siteSettings` | Shared site configuration singleton               |
+| Schema         | Description                                        |
+| -------------- | -------------------------------------------------- |
+| `page`         | Generic content pages                              |
+| `post`         | News articles                                      |
+| `person`       | People involved in the club                        |
+| `section`      | Club sections, such as courses or IT               |
+| `role`         | Reusable roles, optionally belonging to a section  |
+| `homePage`     | Legacy homepage document retained during migration |
+| `siteSettings` | Shared site configuration singleton                |
 
 Events are managed in Fienta and are intentionally not part of this Studio.
 
