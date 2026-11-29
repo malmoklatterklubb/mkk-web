@@ -26,6 +26,7 @@
     "astro-portabletext": "^0.13.0",
     "groq": "^6.25.0",
     "ical.js": "^2.2.1",
+    "open-props": "^1.7.23",
     "posthog-js": "^1.363.1"
   },
   "devDependencies": {

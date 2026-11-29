@@ -29,33 +29,33 @@ const { content, image, imageAlt, locale, publishedAt, summary, title } = Astro.
 
 <style>
   article {
-    margin: 4rem auto 0;
-    max-width: 48rem;
+    margin: var(--size-9) auto 0;
+    max-width: var(--content-article);
   }
 
   header {
-    margin-bottom: 2rem;
+    margin-bottom: var(--size-7);
   }
 
   h1 {
-    font-size: clamp(2.5rem, 8vw, 5rem);
-    letter-spacing: -0.055em;
-    line-height: 0.94;
+    font-size: var(--step-display);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
     margin: 0;
   }
 
   time {
-    color: #556258;
+    color: var(--ink-muted);
     display: block;
-    font-family: Arial, sans-serif;
-    font-size: 0.875rem;
-    margin-bottom: 1rem;
+    font-family: var(--font-body);
+    font-size: var(--step-small);
+    margin-bottom: var(--size-3);
   }
 
   .summary {
-    color: #405148;
-    font-size: 1.25rem;
-    line-height: 1.5;
-    margin: 1.5rem 0 0;
+    color: var(--ink-muted);
+    font-size: var(--step-lead);
+    line-height: var(--font-lineheight-3);
+    margin: var(--size-5) 0 0;
   }
 </style>

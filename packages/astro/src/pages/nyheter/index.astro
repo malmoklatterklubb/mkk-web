@@ -51,38 +51,38 @@ const posts = result.entries ?? [];
 
 <style>
   .news {
-    margin-top: 4rem;
+    margin-top: var(--size-9);
   }
   h1 {
-    font-size: clamp(2.5rem, 8vw, 5rem);
-    letter-spacing: -0.055em;
-    line-height: 0.94;
-    margin: 0 0 3rem;
+    font-size: var(--step-display);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+    margin: 0 0 var(--size-8);
   }
   .grid {
     display: grid;
-    gap: 2rem;
+    gap: var(--size-7);
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   }
   article {
-    border-top: 2px solid #17211c;
-    padding-top: 1rem;
+    border-top: var(--border-size-2) solid var(--ink);
+    padding-top: var(--size-3);
   }
   time {
-    color: #556258;
+    color: var(--ink-muted);
     display: block;
-    font-family: Arial, sans-serif;
-    font-size: 0.825rem;
-    margin-top: 1rem;
+    font-family: var(--font-body);
+    font-size: var(--step-small);
+    margin-top: var(--size-3);
   }
   h2 {
-    font-size: 1.6rem;
-    line-height: 1.1;
-    margin: 0.5rem 0;
+    font-size: var(--font-size-4);
+    line-height: var(--leading-tight);
+    margin: var(--size-2) 0;
   }
   h2 a {
     color: inherit;
-    text-decoration-thickness: 1px;
+    text-decoration-thickness: var(--border-size-1);
     text-underline-offset: 0.2em;
   }
   p {

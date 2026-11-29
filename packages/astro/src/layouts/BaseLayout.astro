@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import { homePath, newsPath, type ContentLocale } from "../lib/content/routes";
+import "../styles/global.css";
 
 interface Props {
   locale: ContentLocale;
@@ -24,7 +25,6 @@ const labels =
     <meta name="viewport" content="width=device-width" />
     {description && <meta name="description" content={description} />}
     <Font cssVariable="--font-manrope" preload />
-    <Font cssVariable="--font-inter" preload />
     <title>{title}</title>
   </head>
   <body>
@@ -47,79 +47,50 @@ const labels =
 </html>
 
 <style>
-  :global(*) {
-    box-sizing: border-box;
-  }
-
-  :global(body) {
-    background: #f6f5f0;
-    color: #17211c;
-    font-family: var(--font-inter);
-    font-weight: 500;
-    line-height: 1.6;
-    margin: 0;
-  }
-
-  :global(h1),
-  :global(h2),
-  :global(h3),
-  :global(h4),
-  :global(h5),
-  :global(h6) {
-    font-family: var(--font-manrope);
-    font-weight: 800;
-  }
-
-  :global(a) {
-    color: #0a593a;
-  }
-
   header,
   main,
   footer {
     margin: 0 auto;
-    max-width: 72rem;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    max-width: var(--content-wide);
+    padding-inline: var(--size-5);
   }
 
   header {
-    border-bottom: 1px solid #cdd5c8;
+    border-bottom: var(--border-size-1) solid var(--border-color);
   }
 
   nav {
     align-items: baseline;
     display: flex;
-    gap: 2rem;
+    gap: var(--size-7);
     justify-content: space-between;
-    padding: 1.25rem 0;
+    padding-block: var(--size-4);
   }
 
   .brand {
     color: inherit;
-    font-size: 1rem;
+    font-size: var(--step-body);
     text-decoration: none;
   }
 
   .links {
     display: flex;
-    gap: 1rem;
+    gap: var(--size-3);
   }
 
   footer {
-    border-top: 1px solid #cdd5c8;
-    color: #556258;
-    font-size: 0.875rem;
-    margin-top: 5rem;
-    padding-bottom: 2rem;
-    padding-top: 1.5rem;
+    border-top: var(--border-size-1) solid var(--border-color);
+    color: var(--ink-muted);
+    font-size: var(--step-small);
+    margin-top: var(--size-10);
+    padding-block: var(--size-5) var(--size-7);
   }
 
   @media (max-width: 36rem) {
     nav {
       align-items: flex-start;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: var(--size-4);
     }
   }
 </style>

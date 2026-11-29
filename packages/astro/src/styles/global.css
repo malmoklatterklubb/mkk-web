@@ -1,0 +1,86 @@
+@import "open-props/style";
+@import "open-props/normalize/light";
+
+:root {
+  --font-body: var(--font-sans);
+  --font-display: var(--font-manrope);
+
+  --surface-page: var(--sand-0);
+  --surface-card: var(--gray-0);
+  --ink: var(--gray-11);
+  --ink-muted: var(--gray-7);
+  --ink-subtle: var(--gray-6);
+  --border-color: var(--gray-4);
+  --brand: var(--teal-11);
+  --brand-accent: var(--orange-6);
+  --on-brand: var(--gray-0);
+  --disabled: var(--gray-6);
+
+  --event-neutral: var(--stone-6);
+  --event-red: var(--red-9);
+  --event-orange: var(--orange-6);
+  --event-yellow: var(--yellow-9);
+  --event-green: var(--green-8);
+  --event-blue: var(--blue-6);
+  --event-indigo: var(--violet-8);
+  --event-violet: var(--purple-8);
+
+  --step-display: var(--font-size-fluid-3);
+  --step-title: var(--font-size-4);
+  --step-lead: var(--font-size-3);
+  --step-body: var(--font-size-1);
+  --step-small: var(--font-size-0);
+  --tracking-display: var(--font-letterspacing-0);
+  --leading-display: var(--font-lineheight-00);
+  --leading-tight: var(--font-lineheight-0);
+  --leading-body: var(--font-lineheight-4);
+  --content-wide: 72rem;
+  --content-article: 48rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--surface-page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-body);
+  font-weight: var(--font-weight-5);
+  line-height: var(--leading-body);
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-8);
+  line-height: var(--leading-tight);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dt {
+  color: var(--ink);
+}
+
+h5,
+h6,
+small,
+dd {
+  color: var(--ink-muted);
+}
+
+a {
+  color: var(--brand);
+}

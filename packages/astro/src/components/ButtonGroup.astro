@@ -39,28 +39,28 @@ const buttons = Array.isArray(node.buttons) ? node.buttons : [];
   .buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin: 2rem 0;
+    gap: var(--size-4);
+    margin: var(--size-7) 0;
   }
 
   .button {
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    color: #0a593a;
+    border: var(--border-size-1) solid currentColor;
+    border-radius: var(--radius-round);
+    color: var(--brand);
     display: inline-block;
-    font-family: Arial, sans-serif;
-    font-size: 0.875rem;
-    font-weight: 700;
-    padding: 0.6rem 1rem;
+    font-family: var(--font-body);
+    font-size: var(--step-small);
+    font-weight: var(--font-weight-7);
+    padding: var(--size-2) var(--size-3);
     text-decoration: none;
   }
 
   .primary {
-    background: #0a593a;
-    color: #fff;
+    background: var(--brand);
+    color: var(--on-brand);
   }
 
   .unavailable {
-    color: #677369;
+    color: var(--disabled);
   }
 </style>

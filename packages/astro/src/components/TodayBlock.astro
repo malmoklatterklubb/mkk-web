@@ -60,91 +60,90 @@ const events = result?.entries ?? [];
 
 <style>
   .today {
-    border-left: 0.35rem solid #e46f32;
-    margin: 2.5rem 0 1rem;
-    padding-left: 1rem;
+    border-left: var(--border-size-3) solid var(--brand-accent);
+    margin: var(--size-8) 0 var(--size-3);
+    padding-left: var(--size-3);
   }
 
   h2 {
-    font-family: Arial, sans-serif;
-    font-size: 1.1rem;
+    font-size: var(--font-size-2);
     margin: 0;
   }
 
   ul {
     list-style: none;
-    margin: 0.75rem 0 0;
+    margin: var(--size-4) 0 0;
     padding: 0;
   }
 
   li {
     align-items: baseline;
     display: flex;
-    gap: 0.75rem;
-    padding: 0.3rem 0;
+    gap: var(--size-4);
+    padding-block: var(--size-1);
   }
 
   .event-dot {
     align-self: center;
-    background: #9ea9a1;
-    border-radius: 50%;
-    flex: 0 0 0.5rem;
-    height: 0.5rem;
-    width: 0.5rem;
+    background: var(--event-neutral);
+    border-radius: var(--radius-round);
+    flex: 0 0 var(--size-2);
+    height: var(--size-2);
+    width: var(--size-2);
   }
 
   .event-dot--red {
-    background: #d22f27;
+    background: var(--event-red);
   }
 
   .event-dot--orange {
-    background: #e8751a;
+    background: var(--event-orange);
   }
 
   .event-dot--yellow {
-    background: #c9a227;
+    background: var(--event-yellow);
   }
 
   .event-dot--green {
-    background: #2f9e44;
+    background: var(--event-green);
   }
 
   .event-dot--blue {
-    background: #2f6fed;
+    background: var(--event-blue);
   }
 
   .event-dot--indigo {
-    background: #5b4bd6;
+    background: var(--event-indigo);
   }
 
   .event-dot--violet {
-    background: #9c36b5;
+    background: var(--event-violet);
   }
 
   time {
-    color: #556258;
-    font-family: Arial, sans-serif;
-    font-size: 0.875rem;
+    color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-size: var(--step-small);
     min-width: 7rem;
   }
 
   p {
-    color: #556258;
-    margin: 0.75rem 0 0;
+    color: var(--ink-muted);
+    margin: var(--size-4) 0 0;
   }
 
   @media (max-width: 30rem) {
     li {
       align-items: flex-start;
       display: grid;
-      gap: 0.1rem 0.75rem;
-      grid-template-columns: 0.5rem 1fr;
+      gap: var(--size-1) var(--size-4);
+      grid-template-columns: var(--size-2) 1fr;
     }
 
     .event-dot {
       align-self: start;
       grid-row: 1 / span 2;
-      margin-top: 0.4rem;
+      margin-top: var(--size-2);
     }
   }
 </style>
