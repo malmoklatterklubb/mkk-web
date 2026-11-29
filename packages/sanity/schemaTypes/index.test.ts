@@ -48,7 +48,6 @@ describe("schemaTypes", () => {
   it("registers the planned content architecture", () => {
     expect(names).toEqual(
       expect.arrayContaining([
-        "homePage",
         "page",
         "person",
         "post",

@@ -6,7 +6,6 @@ This repository contains the Sanity Studio schema. The Astro frontend lives in t
 
 | Type           | Purpose                                                     |
 | -------------- | ----------------------------------------------------------- |
-| `homePage`     | Legacy homepage document retained during migration          |
 | `siteSettings` | Singleton shared title, contact information, and navigation |
 | `page`         | General editorial pages                                     |
 | `post`         | News articles                                               |
@@ -16,7 +15,7 @@ This repository contains the Sanity Studio schema. The Astro frontend lives in t
 
 Events are managed in Fienta and are not modelled in this Studio.
 
-The homepage is an ordinary `page` selected by the `siteSettings.homePage` reference. The old `homePage` document type is retained only while existing content is migrated.
+The homepage is an ordinary `page` selected by the `siteSettings.homePage` reference.
 
 ## Portable Text
 

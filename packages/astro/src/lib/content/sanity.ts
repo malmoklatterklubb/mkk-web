@@ -4,7 +4,6 @@ import type { LiveLoader, Loader, LoaderContext } from "astro/loaders";
 import { sanityClient } from "sanity:client";
 import { defineQuery } from "groq";
 import type { CalendarFeed } from "./ical";
-import { selectHomePage, type HomePageSource } from "./homePage";
 import { locales, localizedSlug, resolveLocalizedValues, type Locale } from "./localization";
 
 const publishedSanityClient = sanityClient.withConfig({ perspective: "published" });
@@ -12,6 +11,10 @@ const publishedSanityClient = sanityClient.withConfig({ perspective: "published"
 type SanityDocument = Record<string, unknown> & {
   _id: string;
   _updatedAt: string;
+};
+
+type HomePageSource = {
+  homePage?: SanityDocument | null;
 };
 
 type LocalizedEntryFilter = { locale: Locale };
@@ -89,8 +92,7 @@ const HOME_PAGE_FIELDS = `
 const HOME_PAGE_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
   _id,
   _updatedAt,
-  "homePage": homePage->{${HOME_PAGE_FIELDS}},
-  "legacyHomePage": *[_id == "homePage"][0]{${HOME_PAGE_FIELDS}}
+  "homePage": homePage->{${HOME_PAGE_FIELDS}}
 }`);
 
 const SITE_SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
@@ -294,7 +296,7 @@ export function homePageLoader(): LiveLoader<Record<string, unknown>, LocalizedE
     async loadEntry({ filter }) {
       try {
         const source = await publishedSanityClient.fetch<HomePageSource | null>(HOME_PAGE_QUERY);
-        const document = selectHomePage(source);
+        const document = source?.homePage;
         return document
           ? liveEntry(document, filter.locale, "home-page", "site-settings", `page:${document._id}`)
           : undefined;
@@ -305,7 +307,7 @@ export function homePageLoader(): LiveLoader<Record<string, unknown>, LocalizedE
     async loadCollection() {
       try {
         const source = await publishedSanityClient.fetch<HomePageSource | null>(HOME_PAGE_QUERY);
-        const document = selectHomePage(source);
+        const document = source?.homePage;
         if (!document) return { entries: [] };
 
         return {

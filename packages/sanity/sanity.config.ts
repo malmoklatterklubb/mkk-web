@@ -14,8 +14,7 @@ import { structure } from "./structure";
 // Actions available on singleton documents
 const singletonActions = new Set(["publish", "discardChanges", "restore"]);
 
-// Keep the legacy homepage out of create menus until its replacement is migrated.
-const singletonTypes = new Set(["homePage", "siteSettings"]);
+const singletonTypes = new Set(["siteSettings"]);
 
 export default defineConfig({
   name: "default",
