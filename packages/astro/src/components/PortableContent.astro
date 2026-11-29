@@ -1,8 +1,16 @@
 ---
 import { PortableText } from "astro-portabletext";
 import type { TypedObject } from "astro-portabletext/types";
+import { groupPortableText } from "../lib/content/portableText";
 import ButtonGroup from "./ButtonGroup.astro";
+import CalendarBlock from "./CalendarBlock.astro";
+import CtaBlock from "./CtaBlock.astro";
+import MediaBlock from "./MediaBlock.astro";
+import NewsListBlock from "./NewsListBlock.astro";
+import PortableImage from "./PortableImage.astro";
 import PortableLink from "./PortableLink.astro";
+import Section from "./Section.astro";
+import SectionReference from "./SectionReference.astro";
 import TodayBlockIsland from "./TodayBlockIsland.astro";
 
 interface Props {
@@ -10,31 +18,65 @@ interface Props {
 }
 
 const { value } = Astro.props;
-const content = Array.isArray(value) ? (value as TypedObject[]) : [];
+const groups = groupPortableText(value);
+
 const components = {
   mark: { link: PortableLink },
   type: {
     buttonGroup: ButtonGroup,
-    todayBlock: TodayBlockIsland,
+    image: PortableImage,
+    sectionReference: SectionReference,
   },
 };
 ---
 
-{content.length > 0 && (
-  <PortableText value={content} components={components} onMissingComponent={false} />
+{groups.map((group, index) =>
+  group.kind === "prose" ? (
+    <Section first={index === 0} inner="prose">
+      <div class:list={["prose", { "prose--first": index === 0 }]}>
+        <PortableText
+          value={group.nodes as unknown as TypedObject[]}
+          components={components}
+          onMissingComponent={false}
+        />
+      </div>
+    </Section>
+  ) : (
+    <>
+      {group.node._type === "calendarBlock" && <CalendarBlock />}
+      {group.node._type === "cta" && <CtaBlock node={group.node} />}
+      {group.node._type === "mediaBlock" && <MediaBlock node={group.node} />}
+      {group.node._type === "newsList" && <NewsListBlock node={group.node} />}
+      {group.node._type === "todayBlock" && <TodayBlockIsland node={group.node} />}
+    </>
+  ),
 )}
 
 <style>
-  :global(h2),
-  :global(h3),
-  :global(h4) {
+  .prose {
+    margin-inline: auto;
+    max-width: var(--content-prose);
+  }
+
+  .prose :global(h2),
+  .prose :global(h3),
+  .prose :global(h4) {
     line-height: var(--leading-tight);
     margin-top: var(--size-8);
   }
 
-  :global(p),
-  :global(ul),
-  :global(ol) {
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
     margin: var(--size-3) 0;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-inline-start: var(--size-5);
+  }
+
+  .prose--first :global(.buttons:first-child) {
+    margin-top: 0;
   }
 </style>

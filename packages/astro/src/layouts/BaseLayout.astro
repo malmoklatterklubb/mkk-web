@@ -29,27 +29,29 @@ const labels =
   </head>
   <body>
     <header>
-      <nav aria-label={locale === "en" ? "Main navigation" : "Huvudnavigation"}>
-        <a class="brand" href={homePath(locale)}>
-          {labels.site}
-        </a>
-        <div class="links">
-          <a href={homePath(locale)}>{labels.home}</a>
-          <a href={newsPath(locale)}>{labels.news}</a>
-        </div>
-      </nav>
+      <div class="site-shell">
+        <nav aria-label={locale === "en" ? "Main navigation" : "Huvudnavigation"}>
+          <a class="brand" href={homePath(locale)}>
+            {labels.site}
+          </a>
+          <div class="links">
+            <a href={homePath(locale)}>{labels.home}</a>
+            <a href={newsPath(locale)}>{labels.news}</a>
+          </div>
+        </nav>
+      </div>
     </header>
     <main>
       <slot />
     </main>
-    <footer>{labels.site}</footer>
+    <footer>
+      <div class="site-shell">{labels.site}</div>
+    </footer>
   </body>
 </html>
 
 <style>
-  header,
-  main,
-  footer {
+  .site-shell {
     margin: 0 auto;
     max-width: var(--content-wide);
     padding-inline: var(--size-5);
@@ -57,6 +59,10 @@ const labels =
 
   header {
     border-bottom: var(--border-size-1) solid var(--border-color);
+  }
+
+  main {
+    width: 100%;
   }
 
   nav {

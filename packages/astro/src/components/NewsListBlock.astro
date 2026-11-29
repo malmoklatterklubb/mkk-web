@@ -1,0 +1,92 @@
+---
+import { destinationPath, localeFromPath } from "../lib/content/routes";
+import { formatDate } from "../lib/content/presentation";
+import Section from "./Section.astro";
+
+type Post = {
+  _type?: unknown;
+  excerpt?: unknown;
+  publishedAt?: unknown;
+  slug?: unknown;
+  title?: unknown;
+};
+
+interface Props {
+  node: Record<string, unknown>;
+}
+
+const { node } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const allPosts = Array.isArray(node.posts) ? (node.posts as Post[]) : [];
+const count = typeof node.postCount === "number" && node.postCount > 0 ? node.postCount : undefined;
+const posts = count ? allPosts.slice(0, count) : allPosts;
+const title = locale === "en" ? "News" : "Nyheter";
+---
+
+<Section variant="news" inner="wide">
+  <div class="news-list">
+    <h2>{title}</h2>
+    {posts.length > 0 ? (
+      <div class="grid">
+        {posts.map((post) => {
+          const postTitle = typeof post.title === "string" ? post.title : undefined;
+          const href = destinationPath(post, locale);
+          const publishedAt = typeof post.publishedAt === "string" ? post.publishedAt : undefined;
+          const excerpt = typeof post.excerpt === "string" ? post.excerpt : undefined;
+
+          return postTitle && href ? (
+            <article>
+              <h3>
+                <a href={href}>{postTitle}</a>
+              </h3>
+              {publishedAt && <time datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>}
+              {excerpt && <p>{excerpt}</p>}
+            </article>
+          ) : null;
+        })}
+      </div>
+    ) : (
+      <p>{locale === "en" ? "No news yet." : "Inga nyheter ännu."}</p>
+    )}
+  </div>
+</Section>
+
+<style>
+  h2 {
+    font-size: var(--step-title);
+    margin: 0 0 var(--size-7);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--size-7);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  article {
+    border-top: var(--border-size-2) solid var(--ink);
+    padding-top: var(--size-3);
+  }
+
+  h3 {
+    font-size: var(--font-size-4);
+    margin: 0 0 var(--size-2);
+  }
+
+  h3 a {
+    color: inherit;
+    text-decoration-thickness: var(--border-size-1);
+    text-underline-offset: 0.2em;
+  }
+
+  time {
+    color: var(--ink-muted);
+    display: block;
+    font-size: var(--step-small);
+    margin-bottom: var(--size-3);
+  }
+
+  p {
+    margin: 0;
+  }
+</style>

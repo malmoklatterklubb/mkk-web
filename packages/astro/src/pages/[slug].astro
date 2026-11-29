@@ -22,6 +22,8 @@ const page = result.entry?.data;
     <Document
       locale="sv"
       title={page.title}
+      breadcrumbs
+      parent={page.parent}
       summary={page.introduction ?? undefined}
       image={page.featuredImage}
       imageAlt={sanityImageAlt(page.featuredImage)}

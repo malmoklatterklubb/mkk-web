@@ -39,28 +39,47 @@ const buttons = Array.isArray(node.buttons) ? node.buttons : [];
   .buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--size-4);
+    gap: var(--size-2);
     margin: var(--size-7) 0;
   }
 
   .button {
-    border: var(--border-size-1) solid currentColor;
+    background: var(--gray-2);
     border-radius: var(--radius-round);
-    color: var(--brand);
+    color: var(--ink);
     display: inline-block;
-    font-family: var(--font-body);
-    font-size: var(--step-small);
+    font-family: var(--font-display);
+    font-size: var(--step-lead);
     font-weight: var(--font-weight-7);
-    padding: var(--size-2) var(--size-3);
+    padding: var(--size-2) var(--size-5);
     text-decoration: none;
+  }
+  .button:hover {
+    backgroud: var(--gray-0);
   }
 
   .primary {
-    background: var(--brand);
-    color: var(--on-brand);
+    background: var(--gray-12);
+    color: var(--white);
   }
 
   .unavailable {
     color: var(--disabled);
+  }
+
+  .primary:hover {
+    background: var(--gray-9);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .button {
+      transition:
+        background-color var(--duration-quick-2) var(--ease-3),
+        transform var(--duration-quick-2) var(--ease-3);
+    }
+
+    .button:hover {
+      transform: scale(1.03);
+    }
   }
 </style>

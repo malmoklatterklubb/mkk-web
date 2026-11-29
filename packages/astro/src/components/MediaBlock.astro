@@ -1,0 +1,82 @@
+---
+import { destinationPath, localeFromPath } from "../lib/content/routes";
+import ButtonGroup from "./ButtonGroup.astro";
+import SanityImage from "./SanityImage.astro";
+import Section from "./Section.astro";
+
+type Media = {
+  _type?: unknown;
+  alt?: unknown;
+  assetUrl?: unknown;
+};
+
+interface Props {
+  node: Record<string, unknown>;
+}
+
+const { node } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const heading = typeof node.heading === "string" ? node.heading : undefined;
+const content = typeof node.content === "string" ? node.content : undefined;
+const media = Array.isArray(node.media) ? (node.media as Media[]) : [];
+const item = media[0];
+const links = Array.isArray(node.links)
+  ? node.links.filter((link) => destinationPath(link, locale))
+  : [];
+---
+
+<Section inner="wide">
+  <div class="media-block">
+    {item?._type === "image" && (
+      <SanityImage value={item} alt={typeof item.alt === "string" ? item.alt : ""} />
+    )}
+    {item?._type === "file" && typeof item.assetUrl === "string" && (
+      <video controls src={item.assetUrl}></video>
+    )}
+    <div class="copy">
+      {heading && (node.headingLevel === "h3" ? <h3>{heading}</h3> : <h2>{heading}</h2>)}
+      {content && <p>{content}</p>}
+      {links.length > 0 && <ButtonGroup node={{ buttons: links }} />}
+    </div>
+  </div>
+</Section>
+
+<style>
+  .media-block {
+    display: grid;
+    gap: var(--size-fluid-5);
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
+    align-items: center;
+  }
+
+  img,
+  video {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .copy {
+    max-width: var(--content-prose);
+  }
+
+  h2,
+  h3 {
+    margin-block: 0 var(--size-4);
+  }
+
+  h2 {
+    font-size: var(--step-title);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  @media (max-width: 48rem) {
+    .media-block {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

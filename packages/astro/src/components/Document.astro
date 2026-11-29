@@ -1,40 +1,61 @@
 ---
+import { sanityImageUrl } from "../lib/content/image";
 import type { ContentLocale } from "../lib/content/routes";
 import { formatDate } from "../lib/content/presentation";
+import Breadcrumbs from "./Breadcrumbs.astro";
 import PortableContent from "./PortableContent.astro";
 import SanityImage from "./SanityImage.astro";
 
 interface Props {
   content?: unknown;
+  breadcrumbs?: boolean;
   image?: unknown;
   imageAlt?: string;
   locale: ContentLocale;
+  parent?: unknown;
   publishedAt?: string;
   summary?: string;
   title: string;
 }
 
-const { content, image, imageAlt, locale, publishedAt, summary, title } = Astro.props;
+const {
+  breadcrumbs = false,
+  content,
+  image,
+  imageAlt,
+  locale,
+  parent,
+  publishedAt,
+  summary,
+  title,
+} = Astro.props;
+const hasImage = Boolean(sanityImageUrl(image, 1));
 ---
 
 <article>
-  <header>
+  <header class="document-header">
+    {breadcrumbs && <Breadcrumbs currentTitle={title} locale={locale} parent={parent} />}
     {publishedAt && <time datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>}
     <h1>{title}</h1>
     {summary && <p class="summary">{summary}</p>}
   </header>
-  {image && <SanityImage value={image} alt={imageAlt} priority />}
+  {hasImage && (
+    <div class="document-image">
+      <SanityImage value={image} alt={imageAlt} priority />
+    </div>
+  )}
   <PortableContent value={content} />
 </article>
 
 <style>
   article {
-    margin: var(--size-9) auto 0;
-    max-width: var(--content-article);
+    margin: 0;
   }
 
-  header {
-    margin-bottom: var(--size-7);
+  .document-header {
+    margin: 0 auto;
+    max-width: var(--content-prose-shell);
+    padding: var(--size-fluid-6) var(--size-5) var(--size-7);
   }
 
   h1 {
@@ -57,5 +78,11 @@ const { content, image, imageAlt, locale, publishedAt, summary, title } = Astro.
     font-size: var(--step-lead);
     line-height: var(--font-lineheight-3);
     margin: var(--size-5) 0 0;
+  }
+
+  .document-image {
+    margin: 0 auto var(--size-7);
+    max-width: calc(var(--content-wide) + var(--size-10));
+    padding-inline: var(--size-5);
   }
 </style>

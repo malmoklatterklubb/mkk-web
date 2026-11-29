@@ -1,0 +1,69 @@
+---
+import { destinationPath, homePath, type ContentLocale } from "../lib/content/routes";
+import { localizedSlug } from "../lib/content/localization";
+
+interface Props {
+  currentTitle: string;
+  locale: ContentLocale;
+  parent?: unknown;
+}
+
+const { currentTitle, locale, parent } = Astro.props;
+const homeLabel = locale === "en" ? "Home" : "Hem";
+const parentRecord =
+  typeof parent === "object" && parent !== null && !Array.isArray(parent)
+    ? (parent as Record<string, unknown>)
+    : undefined;
+const parentTitle =
+  parentRecord && typeof parentRecord.title === "string" ? parentRecord.title : undefined;
+const parentSlug = parentRecord
+  ? typeof parentRecord.slug === "string"
+    ? parentRecord.slug
+    : localizedSlug(parentRecord.slug, locale)
+  : undefined;
+const parentHref = parentSlug
+  ? destinationPath({ _type: "page", slug: parentSlug }, locale)
+  : undefined;
+---
+
+<nav class="breadcrumbs" aria-label={locale === "en" ? "Breadcrumb" : "Brödsmulor"}>
+  <ol>
+    <li>
+      <a href={homePath(locale)}>{homeLabel}</a>
+    </li>
+    {parentTitle && (
+      <>
+        <li aria-hidden="true">/</li>
+        <li>{parentHref ? <a href={parentHref}>{parentTitle}</a> : parentTitle}</li>
+      </>
+    )}
+    <li aria-hidden="true">/</li>
+    <li aria-current="page">{currentTitle}</li>
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    color: var(--ink-muted);
+    font-size: var(--step-small);
+    margin-bottom: var(--size-5);
+  }
+
+  ol {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  [aria-current="page"] {
+    color: var(--ink);
+  }
+</style>

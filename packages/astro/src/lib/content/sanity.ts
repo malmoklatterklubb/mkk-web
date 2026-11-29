@@ -33,6 +33,40 @@ const PORTABLE_TEXT = `
           "destination": destination->{_type, slug}
         }
       },
+      _type == "cta" => {
+        ...,
+        links[]{
+          ...,
+          "destination": destination->{_type, slug}
+        }
+      },
+      _type == "mediaBlock" => {
+        ...,
+        media[]{
+          ...,
+          "assetUrl": asset->url
+        },
+        links[]{
+          ...,
+          "destination": destination->{_type, slug}
+        }
+      },
+      _type == "newsList" => {
+        ...,
+        "posts": *[_type == "post" && defined(publishedAt)] | order(publishedAt desc, _id asc)[0...100]{
+          _id,
+          _type,
+          title,
+          slug,
+          publishedAt,
+          excerpt,
+          mainImage
+        }
+      },
+      _type == "sectionReference" => {
+        ...,
+        "section": section->{_id, _type, title, slug}
+      },
       _type == "todayBlock" => {
         ...,
         "calendarFeeds": calendarFeeds[]->{_id}
@@ -95,7 +129,7 @@ const PAGES_QUERY =
   slug,
   introduction,
   featuredImage,
-  "parent": parent->{_id, title, slug},
+  "parent": parent->{_id, _type, title, slug},
   ${PORTABLE_TEXT},
   seo
 }`);
@@ -107,7 +141,7 @@ const PAGE_BY_SLUG_QUERY = defineQuery(`*[_type == "page" && slug[$locale].curre
   slug,
   introduction,
   featuredImage,
-  "parent": parent->{_id, title, slug},
+  "parent": parent->{_id, _type, title, slug},
   ${PORTABLE_TEXT},
   seo
 }`);

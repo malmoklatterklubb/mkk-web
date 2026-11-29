@@ -33,10 +33,31 @@ test("shows a fallback while the Today block island is loading", async ({ page }
 
 test("renders localized pages and news", async ({ page }) => {
   await page.goto("/topprepskurs/");
-  await expect(page.getByRole("heading", { level: 1, name: "Topprepskurs" })).toBeVisible();
+  const swedishTitle = page.getByRole("heading", { level: 1, name: "Topprepskurs" });
+  await expect(swedishTitle).toBeVisible();
+  const intro = page.locator(".summary");
+  const leadingText = (await intro.count()) > 0 ? intro : swedishTitle;
+  const titleBox = await leadingText.boundingBox();
+  const buttonsBox = await page.locator(".buttons").boundingBox();
+  expect(titleBox).not.toBeNull();
+  expect(buttonsBox).not.toBeNull();
+  if (titleBox && buttonsBox) {
+    expect(buttonsBox.y - (titleBox.y + titleBox.height)).toBeLessThan(96);
+  }
+  const swedishBreadcrumbs = page.getByRole("navigation", { name: "Brödsmulor" });
+  await expect(swedishBreadcrumbs.getByRole("link", { name: "Hem" })).toHaveAttribute("href", "/");
+  await expect(swedishBreadcrumbs.getByRole("link", { name: "Kurser" })).toHaveAttribute(
+    "href",
+    "/kurser/",
+  );
 
   await page.goto("/en/top-rope-course/");
   await expect(page.getByRole("heading", { level: 1, name: "Top rope course" })).toBeVisible();
+  const englishBreadcrumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(englishBreadcrumbs.getByRole("link", { name: "Home" })).toHaveAttribute(
+    "href",
+    "/en/",
+  );
 
   await page.goto("/nyheter/");
   await expect(page.getByRole("heading", { level: 1, name: "Nyheter" })).toBeVisible();

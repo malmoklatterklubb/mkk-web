@@ -5,13 +5,20 @@
   --font-body: var(--font-sans);
   --font-display: var(--font-manrope);
 
-  --surface-page: var(--sand-0);
+  --white: #fff;
+  --surface-page: var(--white);
   --surface-card: var(--gray-0);
+  --surface-info: var(--blue-0);
+  --surface-warning: var(--yellow-0);
+  --surface-success: var(--teal-0);
+  --surface-today: var(--orange-0);
+  --surface-calendar: var(--gray-1);
+  --surface-news: var(--violet-0);
   --ink: var(--gray-11);
   --ink-muted: var(--gray-7);
   --ink-subtle: var(--gray-6);
   --border-color: var(--gray-4);
-  --brand: var(--teal-11);
+  --brand: var(--gray-12);
   --brand-accent: var(--orange-6);
   --on-brand: var(--gray-0);
   --disabled: var(--gray-6);
@@ -35,7 +42,8 @@
   --leading-tight: var(--font-lineheight-0);
   --leading-body: var(--font-lineheight-4);
   --content-wide: 72rem;
-  --content-article: 48rem;
+  --content-prose: 70ch;
+  --content-prose-shell: calc(var(--content-prose) + var(--size-5) + var(--size-5));
 }
 
 *,

@@ -1,0 +1,28 @@
+---
+import SanityImage from "./SanityImage.astro";
+
+interface Props {
+  node: Record<string, unknown>;
+}
+
+const { node } = Astro.props;
+const alt = typeof node.alt === "string" ? node.alt : "";
+const caption = typeof node.caption === "string" ? node.caption : undefined;
+---
+
+<figure class="image-block">
+  <SanityImage value={node} alt={alt} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .image-block {
+    margin: var(--size-7) 0;
+  }
+
+  figcaption {
+    color: var(--ink-muted);
+    font-size: var(--step-small);
+    margin-top: var(--size-2);
+  }
+</style>

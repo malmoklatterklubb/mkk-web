@@ -1,0 +1,37 @@
+---
+interface Props {
+  node: Record<string, unknown>;
+}
+
+const { node } = Astro.props;
+const section = node.section;
+const title =
+  typeof section === "object" &&
+  section !== null &&
+  "title" in section &&
+  typeof section.title === "string"
+    ? section.title
+    : undefined;
+---
+
+{title && (
+  <aside class="section-reference">
+    <strong>{title}</strong>
+  </aside>
+)}
+
+<style>
+  .section-reference {
+    border-block: var(--border-size-1) solid var(--border-color);
+    margin-block: var(--size-7);
+    padding-block: var(--size-4);
+  }
+
+  strong {
+    color: var(--ink);
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--step-title);
+    font-weight: var(--font-weight-8);
+  }
+</style>

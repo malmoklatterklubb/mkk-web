@@ -1,0 +1,43 @@
+---
+import ButtonGroup from "./ButtonGroup.astro";
+import Section from "./Section.astro";
+
+interface Props {
+  node: Record<string, unknown>;
+}
+
+const { node } = Astro.props;
+const heading = typeof node.heading === "string" ? node.heading : undefined;
+const content = typeof node.content === "string" ? node.content : undefined;
+const variant = node.type === "warning" || node.type === "success" ? node.type : "info";
+const links = Array.isArray(node.links) ? node.links : [];
+---
+
+<Section variant={variant} inner="prose">
+  <div class="cta">
+    {heading && (node.headingLevel === "h3" ? <h3>{heading}</h3> : <h2>{heading}</h2>)}
+    {content && <p>{content}</p>}
+    <ButtonGroup node={{ buttons: links }} />
+  </div>
+</Section>
+
+<style>
+  .cta {
+    margin-inline: auto;
+    max-width: var(--content-prose);
+  }
+
+  h2,
+  h3 {
+    margin-block: 0 var(--size-4);
+  }
+
+  h2 {
+    font-size: var(--step-title);
+  }
+
+  p {
+    font-size: var(--step-lead);
+    margin: 0;
+  }
+</style>
