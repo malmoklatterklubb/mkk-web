@@ -28,51 +28,58 @@ const events = result?.entries ?? [];
 
 <section class="today" aria-label={title ?? labels.heading}>
   <h2>{title ?? labels.heading}</h2>
-  {result?.error ? (
-    <p>{labels.failed}</p>
-  ) : events.length > 0 ? (
-    <ul>
-      {events.map((event) => {
-        const start = event.data.start;
-        const end = event.data.end;
-        const timing = event.data.allDay
-          ? labels.allDay
-          : start.dateTime && end.dateTime
-            ? `${formatCalendarTime(start.dateTime, locale)}–${formatCalendarTime(end.dateTime, locale)}`
-            : undefined;
+  <div class="card">
+    {result?.error ? (
+      <p>{labels.failed}</p>
+    ) : events.length > 0 ? (
+      <ul>
+        {events.map((event) => {
+          const start = event.data.start;
+          const end = event.data.end;
+          const timing = event.data.allDay
+            ? labels.allDay
+            : start.dateTime && end.dateTime
+              ? `${formatCalendarTime(start.dateTime, locale)}–${formatCalendarTime(end.dateTime, locale)}`
+              : undefined;
 
-        return (
-          <li>
-            <span
-              aria-hidden="true"
-              class:list={["event-dot", `event-dot--${event.data.color ?? "neutral"}`]}
-            />
-            {timing && <time datetime={start.dateTime ?? start.date}>{timing}</time>}
-            <strong>{event.data.title}</strong>
-          </li>
-        );
-      })}
-    </ul>
-  ) : (
-    <p>{labels.empty}</p>
-  )}
+          return (
+            <li>
+              <span
+                aria-hidden="true"
+                class:list={["event-dot", `event-dot--${event.data.color ?? "neutral"}`]}
+              />
+              {timing && <time datetime={start.dateTime ?? start.date}>{timing}</time>}
+              <strong>{event.data.title}</strong>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p>{labels.empty}</p>
+    )}
+  </div>
 </section>
 
 <style>
   .today {
-    border-left: var(--border-size-3) solid var(--brand-accent);
     margin: var(--size-8) 0 var(--size-3);
     padding-left: var(--size-3);
   }
 
   h2 {
-    font-size: var(--font-size-2);
-    margin: 0;
+    margin: 0 0 var(--size-4) 0;
+  }
+
+  .card {
+    background: var(--white);
+    padding: var(--size-4) var(--size-6);
+    border-radius: var(--size-4);
+    box-shadow: var(--shadow-1);
+    width: fit-content;
   }
 
   ul {
     list-style: none;
-    margin: var(--size-4) 0 0;
     padding: 0;
   }
 
@@ -129,7 +136,6 @@ const events = result?.entries ?? [];
 
   p {
     color: var(--ink-muted);
-    margin: var(--size-4) 0 0;
   }
 
   @media (max-width: 30rem) {
