@@ -5,6 +5,7 @@ import { calendarEventsLoader } from "./lib/content/ical";
 import { getCalendarFeeds, homePageLoader, newsLoader, pagesLoader } from "./lib/content/sanity";
 
 const locale = z.enum(["sv", "en"]);
+const localizedSlugs = z.object({ sv: z.string().nullish(), en: z.string().nullish() });
 const portableText = z.unknown();
 const sanityImage = z.record(z.string(), z.unknown()).nullish();
 
@@ -25,6 +26,7 @@ const pages = defineLiveCollection({
     locale,
     title: z.string(),
     slug: z.string().nullish(),
+    localizedSlugs: localizedSlugs.optional(),
     isHomePage: z.boolean().optional(),
     introduction: z.string().nullish(),
     featuredImage: sanityImage,
@@ -46,6 +48,7 @@ const news = defineLiveCollection({
     locale,
     title: z.string(),
     slug: z.string().nullish(),
+    localizedSlugs: localizedSlugs.optional(),
     publishedAt: z.string(),
     excerpt: z.string().nullish(),
     mainImage: sanityImage,

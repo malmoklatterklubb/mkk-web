@@ -3,6 +3,7 @@ import { getLiveEntry } from "astro:content";
 import Document from "../../../components/Document.astro";
 import { sanityImageAlt } from "../../../lib/content/image";
 import { isLiveEntryNotFound } from "../../../lib/content/live";
+import { localizedContentPaths } from "../../../lib/content/routes";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 
 const slug = Astro.params.slug;
@@ -15,6 +16,7 @@ const post = result.entry?.data;
 
 <BaseLayout
   locale="en"
+  languageUrls={localizedContentPaths("post", post?.localizedSlugs)}
   title={post?.title ?? "News item not found"}
   description={post?.excerpt ?? undefined}
 >

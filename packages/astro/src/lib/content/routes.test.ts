@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { destinationPath, homePath, localeFromPath, newsPath } from "./routes";
+import {
+  destinationPath,
+  homePath,
+  localeFromPath,
+  localizedContentPaths,
+  newsPath,
+} from "./routes";
 
 describe("content routes", () => {
   it("uses localized page and news routes", () => {
@@ -17,5 +23,16 @@ describe("content routes", () => {
     expect(destinationPath({ _type: "section", slug: "styrelse" }, "sv")).toBeUndefined();
     expect(localeFromPath("/en/news/demo-evening/")).toBe("en");
     expect(localeFromPath("/nyheter/")).toBe("sv");
+  });
+
+  it("uses translated content routes and home fallbacks", () => {
+    expect(localizedContentPaths("page", { sv: "klubben", en: "the-club" })).toEqual({
+      sv: "/klubben/",
+      en: "/en/the-club/",
+    });
+    expect(localizedContentPaths("post", { sv: "nyhet" })).toEqual({
+      sv: "/nyheter/nyhet/",
+      en: "/en/",
+    });
   });
 });

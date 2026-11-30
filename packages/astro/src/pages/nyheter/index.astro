@@ -3,7 +3,7 @@ import { getLiveCollection } from "astro:content";
 import SanityImage from "../../components/SanityImage.astro";
 import { sanityImageAlt } from "../../lib/content/image";
 import { formatDate } from "../../lib/content/presentation";
-import { destinationPath } from "../../lib/content/routes";
+import { destinationPath, newsPath } from "../../lib/content/routes";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const result = await getLiveCollection("news", { locale: "sv" });
@@ -12,7 +12,7 @@ if (result.error) Astro.response.status = 502;
 const posts = result.entries ?? [];
 ---
 
-<BaseLayout locale="sv" title="Nyheter">
+<BaseLayout locale="sv" title="Nyheter" languageUrls={{ sv: newsPath("sv"), en: newsPath("en") }}>
   <section class="news">
     <header>
       <h1>Nyheter</h1>

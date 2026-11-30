@@ -3,6 +3,7 @@ import { getLiveEntry } from "astro:content";
 import Document from "../../components/Document.astro";
 import { sanityImageAlt } from "../../lib/content/image";
 import { isLiveEntryNotFound } from "../../lib/content/live";
+import { localizedContentPaths } from "../../lib/content/routes";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const slug = Astro.params.slug;
@@ -15,6 +16,7 @@ const post = result.entry?.data;
 
 <BaseLayout
   locale="sv"
+  languageUrls={localizedContentPaths("post", post?.localizedSlugs)}
   title={post?.title ?? "Nyheten hittades inte"}
   description={post?.excerpt ?? undefined}
 >

@@ -1,0 +1,14 @@
+---
+import type { ContentLocale } from "../../lib/content/routes";
+import EnglishFlag from "./EnglishFlag.astro";
+import SwedishFlag from "./SwedishFlag.astro";
+
+interface Props {
+  locale: ContentLocale;
+  size?: number | string;
+}
+
+const { locale, size } = Astro.props;
+---
+
+{locale === "sv" ? <SwedishFlag {size} /> : <EnglishFlag {size} />}

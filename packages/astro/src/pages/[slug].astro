@@ -3,6 +3,7 @@ import { getLiveEntry } from "astro:content";
 import Document from "../components/Document.astro";
 import { sanityImageAlt } from "../lib/content/image";
 import { isLiveEntryNotFound } from "../lib/content/live";
+import { localizedContentPaths } from "../lib/content/routes";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const slug = Astro.params.slug;
@@ -16,6 +17,7 @@ if (page?.isHomePage) return Astro.redirect("/", 308);
 
 <BaseLayout
   locale="sv"
+  languageUrls={localizedContentPaths("page", page?.localizedSlugs)}
   title={page?.title ?? "Sidan hittades inte"}
   description={page?.introduction ?? undefined}
 >

@@ -1,15 +1,17 @@
 ---
 import { Font } from "astro:assets";
 import { homePath, newsPath, type ContentLocale } from "../lib/content/routes";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
 import "../styles/global.css";
 
 interface Props {
   locale: ContentLocale;
   title: string;
   description?: string;
+  languageUrls: Record<ContentLocale, string>;
 }
 
-const { locale, title, description } = Astro.props;
+const { locale, title, description, languageUrls } = Astro.props;
 const labels =
   locale === "en"
     ? { home: "Home", news: "News", site: "Malmö Climbing Club" }
@@ -34,9 +36,12 @@ const labels =
           <a class="brand" href={homePath(locale)}>
             {labels.site}
           </a>
-          <div class="links">
-            <a href={homePath(locale)}>{labels.home}</a>
-            <a href={newsPath(locale)}>{labels.news}</a>
+          <div class="nav-actions">
+            <div class="links">
+              <a href={homePath(locale)}>{labels.home}</a>
+              <a href={newsPath(locale)}>{labels.news}</a>
+            </div>
+            <LanguageSwitcher locale={locale} urls={languageUrls} />
           </div>
         </nav>
       </div>
@@ -79,9 +84,14 @@ const labels =
     text-decoration: none;
   }
 
+  .nav-actions,
   .links {
     display: flex;
     gap: var(--size-3);
+  }
+
+  .nav-actions {
+    align-items: center;
   }
 
   footer {

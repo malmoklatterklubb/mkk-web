@@ -204,6 +204,13 @@ function cacheHint(document: SanityDocument, ...tags: string[]) {
 function localizeDocument(document: SanityDocument, locale: Locale) {
   const localized = resolveLocalizedValues(document, locale) as Record<string, unknown>;
   const { _id, _updatedAt, slug: _slug, ...data } = localized;
+  const localizedSlugs =
+    "slug" in document
+      ? {
+          sv: localizedSlug(document.slug, "sv"),
+          en: localizedSlug(document.slug, "en"),
+        }
+      : undefined;
 
   return {
     id: _id as string,
@@ -211,6 +218,7 @@ function localizeDocument(document: SanityDocument, locale: Locale) {
       ...data,
       locale,
       ...("slug" in document ? { slug: localizedSlug(document.slug, locale) } : {}),
+      ...(localizedSlugs ? { localizedSlugs } : {}),
     },
   };
 }
