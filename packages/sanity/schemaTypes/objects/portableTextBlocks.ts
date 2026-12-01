@@ -1,6 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { LinkIcon } from "@sanity/icons";
-import { type TodayBlockLabelKey } from "@mkk-web/shared";
 
 function validateImageAlt(value: unknown, parent: unknown) {
   const hasAsset =
@@ -13,7 +12,7 @@ function validateImageAlt(value: unknown, parent: unknown) {
   );
 }
 
-function labelField(name: TodayBlockLabelKey, title: string) {
+function labelField(name: string, title: string) {
   return defineField({
     name,
     title,
@@ -342,6 +341,45 @@ export const calendarBlock = defineType({
       readOnly: true,
     }),
   ],
+});
+
+export const eventsList = defineType({
+  name: "eventsList",
+  title: "Events list",
+  type: "object",
+  fields: [
+    defineField({
+      name: "title",
+      type: "string",
+      description: "Leave blank to use the default text for this language.",
+    }),
+    defineField({
+      name: "description",
+      type: "text",
+      description: "Leave blank to use the default text for this language.",
+    }),
+    defineField({
+      name: "categories",
+      type: "array",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "eventCategory" }] })],
+      validation: (rule) => rule.min(1).required().unique(),
+    }),
+    labelField("empty", "No events message"),
+  ],
+  preview: {
+    select: {
+      title: "title",
+      categories: "categories",
+    },
+    prepare({ title, categories }) {
+      const count = Array.isArray(categories) ? categories.length : 0;
+
+      return {
+        title: title ?? "Events list",
+        subtitle: `${count} categor${count === 1 ? "y" : "ies"}`,
+      };
+    },
+  },
 });
 
 export const table = defineType({

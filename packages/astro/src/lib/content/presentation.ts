@@ -1,9 +1,15 @@
 import {
+  EVENTS_LIST_TEXT_DEFAULTS,
+  TICKET_AVAILABILITY_LABEL_DEFAULTS,
   TODAY_BLOCK_LABEL_DEFAULTS,
+  eventsListTextKeys,
   todayBlockLabelKeys,
+  type EventsListText,
   type TodayBlockLabels,
 } from "@mkk-web/shared";
 import type { ContentLocale } from "./routes";
+
+export type TicketAvailability = number | "many" | "saleEnded" | "soldOut";
 
 const STOCKHOLM_TIME_ZONE = "Europe/Stockholm";
 
@@ -77,6 +83,30 @@ export function resolveTodayBlockLabels(value: unknown, locale: ContentLocale): 
       ];
     }),
   ) as TodayBlockLabels;
+}
+
+export function resolveEventsListText(value: unknown, locale: ContentLocale): EventsListText {
+  const text = isRecord(value) ? value : {};
+
+  return Object.fromEntries(
+    eventsListTextKeys.map((key) => {
+      const item = text[key];
+      return [
+        key,
+        typeof item === "string" && item.trim() ? item : EVENTS_LIST_TEXT_DEFAULTS[locale][key],
+      ];
+    }),
+  ) as EventsListText;
+}
+
+export function formatTicketAvailability(value: TicketAvailability, locale: ContentLocale) {
+  const labels = TICKET_AVAILABILITY_LABEL_DEFAULTS[locale];
+
+  if (typeof value === "number") {
+    return `${value} ${value === 1 ? labels.placeLeft : labels.placesLeft}`;
+  }
+
+  return labels[value];
 }
 
 export function stockholmDayRange(value = new Date()) {

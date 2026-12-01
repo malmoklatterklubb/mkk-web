@@ -82,6 +82,11 @@ export default defineConfig({
         access: "public",
         default: "", // dev API key is the default
       }),
+      FIENTA_API_KEY: envField.string({
+        context: "server",
+        access: "secret",
+        optional: false,
+      }),
     },
   },
 });

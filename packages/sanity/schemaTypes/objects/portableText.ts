@@ -117,5 +117,6 @@ export const portableText = defineType({
     defineArrayMember({ type: "buttonGroup" }),
     defineArrayMember({ type: "todayBlock" }),
     defineArrayMember({ type: "calendarBlock" }),
+    defineArrayMember({ type: "eventsList" }),
   ],
 });

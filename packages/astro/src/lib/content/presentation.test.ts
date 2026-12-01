@@ -1,8 +1,10 @@
-import { TODAY_BLOCK_LABEL_DEFAULTS } from "@mkk-web/shared";
+import { EVENTS_LIST_TEXT_DEFAULTS, TODAY_BLOCK_LABEL_DEFAULTS } from "@mkk-web/shared";
 import { describe, expect, it } from "vitest";
 import {
   formatCalendarTime,
   formatDate,
+  formatTicketAvailability,
+  resolveEventsListText,
   resolveTodayBlockLabels,
   stockholmDayRange,
 } from "./presentation";
@@ -59,5 +61,34 @@ describe("resolveTodayBlockLabels", () => {
     };
 
     expect(resolveTodayBlockLabels(labels, "en")).toEqual(TODAY_BLOCK_LABEL_DEFAULTS.en);
+  });
+});
+
+describe("resolveEventsListText", () => {
+  it("uses shared defaults when text is missing", () => {
+    expect(resolveEventsListText(undefined, "sv")).toEqual(EVENTS_LIST_TEXT_DEFAULTS.sv);
+    expect(resolveEventsListText(undefined, "en")).toEqual(EVENTS_LIST_TEXT_DEFAULTS.en);
+  });
+
+  it("uses editor text when it is present", () => {
+    expect(
+      resolveEventsListText(
+        { title: "Custom title", description: "Custom description", empty: "Nothing here." },
+        "sv",
+      ),
+    ).toEqual({ title: "Custom title", description: "Custom description", empty: "Nothing here." });
+  });
+});
+
+describe("formatTicketAvailability", () => {
+  it("formats precise and capped Fienta availability for each locale", () => {
+    expect(formatTicketAvailability(1, "sv")).toBe("1 plats kvar");
+    expect(formatTicketAvailability(2, "sv")).toBe("2 platser kvar");
+    expect(formatTicketAvailability("many", "en")).toBe("Many places left");
+  });
+
+  it("formats sold-out and ended-sale states", () => {
+    expect(formatTicketAvailability("soldOut", "sv")).toBe("Fullbokat");
+    expect(formatTicketAvailability("saleEnded", "en")).toBe("Sales have ended");
   });
 });

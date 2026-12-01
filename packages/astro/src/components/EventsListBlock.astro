@@ -1,0 +1,181 @@
+---
+import { isCalendarColorKey } from "@mkk-web/shared";
+import { getLiveCollection } from "astro:content";
+import {
+  formatCalendarTime,
+  formatDate,
+  formatTicketAvailability,
+  resolveEventsListText,
+} from "../lib/content/presentation";
+import { localeFromPath } from "../lib/content/routes";
+import Section from "./Section.astro";
+
+interface Props {
+  node: Record<string, unknown>;
+}
+
+const { node } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const categories = Array.isArray(node.categories)
+  ? node.categories.flatMap((category) => {
+      if (
+        typeof category !== "object" ||
+        category === null ||
+        !("_id" in category) ||
+        !("title" in category) ||
+        !("searchString" in category) ||
+        !("color" in category) ||
+        typeof category._id !== "string" ||
+        typeof category.title !== "string" ||
+        typeof category.searchString !== "string" ||
+        !isCalendarColorKey(category.color)
+      ) {
+        return [];
+      }
+
+      return [
+        {
+          id: category._id,
+          title: category.title,
+          searchString: category.searchString,
+          color: category.color,
+        },
+      ];
+    })
+  : [];
+const result =
+  categories.length > 0
+    ? await getLiveCollection("fientaEvents", { categories, locale })
+    : undefined;
+
+if (result?.cacheHint) Astro.cache.set({ maxAge: 60, swr: 30, ...result.cacheHint });
+
+const events = result?.entries ?? [];
+const text = resolveEventsListText(node, locale);
+---
+
+<Section variant="news" inner="wide">
+  <div class="events-list">
+    <h2>{text.title}</h2>
+    <p class="description">{text.description}</p>
+    {result?.error ? (
+      <p>{locale === "en" ? "Could not load events." : "Kunde inte hämta evenemang."}</p>
+    ) : events.length > 0 ? (
+      <div class="grid">
+        {events.map((event) => (
+          <article>
+            <div
+              class="categories"
+              aria-label={event.data.categories.map(({ title }) => title).join(", ")}
+            >
+              {event.data.categories.map((category) => (
+                <span class:list={["event-dot", `event-dot--${category.color}`]} />
+              ))}
+            </div>
+            <h3>
+              <a href={event.data.url}>{event.data.title}</a>
+            </h3>
+            <time datetime={event.data.startsAt}>
+              {formatDate(event.data.startsAt, locale)},{" "}
+              {formatCalendarTime(event.data.startsAt, locale)}
+            </time>
+            {event.data.ticketsAvailable !== undefined && (
+              <p class="availability">
+                {formatTicketAvailability(event.data.ticketsAvailable, locale)}
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p>{text.empty}</p>
+    )}
+  </div>
+</Section>
+
+<style>
+  h2 {
+    font-size: var(--step-title);
+    margin: 0 0 var(--size-7);
+  }
+
+  .description {
+    margin: calc(-1 * var(--size-5)) 0 var(--size-7);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--size-7);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  article {
+    border-top: var(--border-size-2) solid var(--ink);
+    padding-top: var(--size-3);
+  }
+
+  h3 {
+    font-size: var(--font-size-4);
+    margin: var(--size-2) 0;
+  }
+
+  h3 a {
+    color: inherit;
+    text-decoration-thickness: var(--border-size-1);
+    text-underline-offset: 0.2em;
+  }
+
+  .categories {
+    display: flex;
+    gap: var(--size-2);
+    min-height: var(--size-2);
+  }
+
+  .event-dot {
+    background: var(--event-neutral);
+    border-radius: var(--radius-round);
+    height: var(--size-2);
+    width: var(--size-2);
+  }
+
+  .event-dot--red {
+    background: var(--event-red);
+  }
+  .event-dot--orange {
+    background: var(--event-orange);
+  }
+  .event-dot--yellow {
+    background: var(--event-yellow);
+  }
+  .event-dot--green {
+    background: var(--event-green);
+  }
+  .event-dot--blue {
+    background: var(--event-blue);
+  }
+  .event-dot--indigo {
+    background: var(--event-indigo);
+  }
+  .event-dot--violet {
+    background: var(--event-violet);
+  }
+
+  time,
+  p {
+    color: var(--ink-muted);
+  }
+
+  time {
+    display: block;
+    font-size: var(--step-small);
+  }
+
+  .availability {
+    font-size: var(--step-small);
+    margin-top: var(--size-2);
+  }
+
+  p {
+    margin: 0;
+  }
+</style>

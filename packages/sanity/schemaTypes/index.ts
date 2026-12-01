@@ -1,4 +1,5 @@
 import { calendarFeed } from "./documents/calendarFeed";
+import { eventCategory } from "./documents/eventCategory";
 import { page } from "./documents/page";
 import { post } from "./documents/post";
 import { navItem, navItemChild } from "./objects/navItem";
@@ -18,12 +19,14 @@ import {
   cta,
   mediaBlock,
   newsList,
+  eventsList,
   todayBlock,
   table,
 } from "./objects/portableTextBlocks";
 
 export const schemaTypes = [
   calendarFeed,
+  eventCategory,
   page,
   post,
   portableText,
@@ -38,6 +41,7 @@ export const schemaTypes = [
   buttonGroup,
   todayBlock,
   calendarBlock,
+  eventsList,
   table,
   localeSlug,
   person,

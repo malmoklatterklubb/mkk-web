@@ -67,6 +67,15 @@ const PORTABLE_TEXT = `
           mainImage
         }
       },
+      _type == "eventsList" => {
+        ...,
+        "categories": categories[]->{
+          _id,
+          title,
+          searchString,
+          color
+        }
+      },
       _type == "sectionReference" => {
         ...,
         "section": section->{_id, _type, title, slug}

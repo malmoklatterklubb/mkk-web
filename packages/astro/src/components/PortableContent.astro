@@ -5,6 +5,7 @@ import { groupPortableText } from "../lib/content/portableText";
 import ButtonGroup from "./ButtonGroup.astro";
 import CalendarBlock from "./CalendarBlock.astro";
 import CtaBlock from "./CtaBlock.astro";
+import EventsListBlock from "./EventsListBlock.astro";
 import MediaBlock from "./MediaBlock.astro";
 import NewsListBlock from "./NewsListBlock.astro";
 import PortableImage from "./PortableImage.astro";
@@ -45,6 +46,7 @@ const components = {
     <>
       {group.node._type === "calendarBlock" && <CalendarBlock />}
       {group.node._type === "cta" && <CtaBlock node={group.node} />}
+      {group.node._type === "eventsList" && <EventsListBlock node={group.node} />}
       {group.node._type === "mediaBlock" && <MediaBlock node={group.node} />}
       {group.node._type === "newsList" && <NewsListBlock node={group.node} />}
       {group.node._type === "todayBlock" && <TodayBlockIsland node={group.node} />}

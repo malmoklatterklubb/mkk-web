@@ -22,6 +22,7 @@ describe("groupPortableText", () => {
       { _type: "block", style: "normal" },
       { _type: "cta" },
       { _type: "todayBlock" },
+      { _type: "eventsList" },
       { _type: "block", style: "normal" },
     ]);
 
@@ -29,6 +30,7 @@ describe("groupPortableText", () => {
       { kind: "prose", nodes: [{ _type: "block", style: "normal" }] },
       { kind: "breakout", node: { _type: "cta" } },
       { kind: "breakout", node: { _type: "todayBlock" } },
+      { kind: "breakout", node: { _type: "eventsList" } },
       { kind: "prose", nodes: [{ _type: "block", style: "normal" }] },
     ]);
   });

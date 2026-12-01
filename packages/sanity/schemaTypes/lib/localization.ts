@@ -12,6 +12,7 @@ export const localizedDocumentTypes = [
   "role",
   "section",
   "calendarFeed",
+  "eventCategory",
   "siteSettings",
 ];
 

@@ -54,6 +54,7 @@ describe("schemaTypes", () => {
         "role",
         "section",
         "calendarFeed",
+        "eventCategory",
         "siteSettings",
         "localeSlug",
       ]),
@@ -93,6 +94,15 @@ describe("schemaTypes", () => {
     expect(color?.initialValue).toBe("blue");
   });
 
+  it("defines reusable categories for Fienta events", () => {
+    expect(fieldNames("eventCategory")).toEqual(["title", "searchString", "color"]);
+    expect(fieldType("eventCategory", "title")).toBe("internationalizedArrayString");
+    expect(fieldType("eventCategory", "searchString")).toBe("string");
+
+    const color = nestedField("eventCategory", "color");
+    expect(color?.options?.list?.map(({ value }) => value)).toEqual([...calendarColorKeys]);
+  });
+
   it("limits site navigation to pages with optional nested pages", () => {
     expect(fieldNames("navItem")).toEqual(["page", "children"]);
     expect(fieldNames("navItemChild")).toEqual(["page"]);
@@ -129,6 +139,7 @@ describe("schemaTypes", () => {
         "buttonGroup",
         "todayBlock",
         "calendarBlock",
+        "eventsList",
       ]),
     );
   });
@@ -154,6 +165,11 @@ describe("schemaTypes", () => {
     expect(fieldNames("todayBlock")).toEqual(["title", "calendarFeeds", "labels"]);
     expect(fieldType("todayBlock", "calendarFeeds")).toBe("array");
     expect(fieldNames("calendarBlock")).toEqual(["internal"]);
+    expect(fieldNames("eventsList")).toEqual(["title", "description", "categories", "empty"]);
+    expect(fieldType("eventsList", "title")).toBe("string");
+    expect(fieldType("eventsList", "description")).toBe("text");
+    expect(fieldType("eventsList", "categories")).toBe("array");
+    expect(fieldType("eventsList", "empty")).toBe("string");
   });
 
   it("stores editable plain labels on today blocks", () => {

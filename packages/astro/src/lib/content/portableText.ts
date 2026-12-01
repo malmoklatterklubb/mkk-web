@@ -4,7 +4,14 @@ export type PortableContentGroup =
   | { kind: "prose"; nodes: PortableContentNode[] }
   | { kind: "breakout"; node: PortableContentNode };
 
-const breakoutTypes = new Set(["calendarBlock", "cta", "mediaBlock", "newsList", "todayBlock"]);
+const breakoutTypes = new Set([
+  "calendarBlock",
+  "cta",
+  "eventsList",
+  "mediaBlock",
+  "newsList",
+  "todayBlock",
+]);
 
 function isRecord(value: unknown): value is PortableContentNode {
   return typeof value === "object" && value !== null && !Array.isArray(value);

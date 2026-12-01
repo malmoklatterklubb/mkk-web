@@ -22,6 +22,7 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("page").title("Pages").icon(DocumentIcon),
       S.documentTypeListItem("post").title("News").icon(DocumentTextIcon),
       S.documentTypeListItem("calendarFeed").title("Calendar Feeds").icon(CalendarIcon),
+      S.documentTypeListItem("eventCategory").title("Event Categories").icon(TagIcon),
       S.divider(),
       S.documentTypeListItem("person").title("People").icon(UsersIcon),
       S.documentTypeListItem("section").title("Committees").icon(UsersIcon),

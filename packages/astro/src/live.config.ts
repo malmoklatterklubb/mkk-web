@@ -1,7 +1,9 @@
 import { calendarColorKeys } from "@mkk-web/shared";
+import { FIENTA_API_KEY } from "astro:env/server";
 import { defineLiveCollection } from "astro:content";
 import { z } from "astro/zod";
 import { calendarEventsLoader } from "./lib/content/ical";
+import { fientaEventsLoader } from "./lib/content/fienta";
 import { getCalendarFeeds, homePageLoader, newsLoader, pagesLoader } from "./lib/content/sanity";
 
 const locale = z.enum(["sv", "en"]);
@@ -83,4 +85,28 @@ const calendarEvents = defineLiveCollection({
   schema: calendarEvent,
 });
 
-export const collections = { homePages, pages, news, calendarEvents };
+const fientaEvent = z.object({
+  title: z.string(),
+  startsAt: z.string(),
+  eventStatus: z.literal("scheduled"),
+  public: z.literal(true),
+  published: z.literal(true),
+  url: z.string().url(),
+  ticketsAvailable: z
+    .union([z.number().int().positive(), z.enum(["many", "saleEnded", "soldOut"])])
+    .optional(),
+  categories: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      color: z.enum(calendarColorKeys),
+    }),
+  ),
+});
+
+const fientaEvents = defineLiveCollection({
+  loader: fientaEventsLoader({ apiKey: FIENTA_API_KEY }),
+  schema: fientaEvent,
+});
+
+export const collections = { homePages, pages, news, calendarEvents, fientaEvents };
