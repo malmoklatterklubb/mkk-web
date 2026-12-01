@@ -60,7 +60,6 @@ Run commands from the workspace root:
 | `pnpm format`                             | Format the workspace with Oxfmt            |
 | `pnpm lint`                               | Lint the workspace with Oxlint             |
 | `pnpm --filter @mkk-web/astro test`       | Run unit and integration tests             |
-| `pnpm --filter @mkk-web/astro test:e2e`   | Run production smoke tests                 |
 | `pnpm --filter @mkk-web/astro run deploy` | Deploy the Cloudflare Worker               |
 
 ---
@@ -73,7 +72,6 @@ Create a local `.env` file to configure Sanity and optional client integrations.
 | :------------------------ | :------- | :----------------------------------------------------- |
 | `SANITY_TOKEN`            |          | Sanity API token for authenticated content reads       |
 | `SANITY_DATASET`          |          | Sanity dataset name (defaults to `production`)         |
-| `PLAYWRIGHT_BASE_URL`     | E2E only | Deployed Astro origin for production smoke tests       |
 | `POSTHOG_PROJECT_API_KEY` |          | PostHog project API key for analytics                  |
 | `ENABLE_POSTHOG`          |          | Toggle analytics on/off (defaults to `true`)           |
 | `WEGLOT_API_KEY`          |          | Weglot API key for translation (if enabled)            |
@@ -131,11 +129,9 @@ Dependencies are kept intentionally minimal. Below is a full accounting of every
 
 #### Testing
 
-| Package                | Purpose                                                                                                              |
-| :--------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| `vitest`               | Fast unit test runner (Vite-native). Used for testing utility functions and pure logic.                              |
-| `@playwright/test`     | End-to-end browser testing framework. Runs tests against a real browser to verify pages render and behave correctly. |
-| `@axe-core/playwright` | Accessibility auditing integrated into Playwright tests. Automatically flags WCAG violations.                        |
+| Package  | Purpose                                                                                 |
+| :------- | :-------------------------------------------------------------------------------------- |
+| `vitest` | Fast unit test runner (Vite-native). Used for testing utility functions and pure logic. |
 
 #### Code quality
 

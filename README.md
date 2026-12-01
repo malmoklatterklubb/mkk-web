@@ -40,8 +40,6 @@ Install dependencies with `pnpm install`.
 
 GitHub Actions runs CI for pull requests to `main`. Changes merged into `main` deploy `@mkk-web/astro` to Cloudflare Workers and `@mkk-web/sanity` to Sanity Studio when their respective package paths change.
 
-The production smoke test runs daily against `PRODUCTION_SMOKE_BASE_URL`. It sends failures to the `GOOGLE_CHAT_SMOKE_WEBHOOK_URL` GitHub Actions secret.
-
 Configure these GitHub Actions secrets before merging deployment changes:
 
 | Secret                  | Purpose                                              |

@@ -6,13 +6,9 @@
     ".netlify/**",
     ".sanity/**",
     ".wrangler/**",
-    "blob-report/**",
     "coverage/**",
     "dist/**",
     "node_modules/**",
-    "playwright/**",
-    "playwright-report/**",
-    "test-results/**",
     "packages/structurizr/.structurizr/**",
     "packages/structurizr/workspace.json"
   ]
