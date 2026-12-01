@@ -49,7 +49,7 @@ export default defineConfig({
       name: "Manrope",
       cssVariable: "--font-manrope",
       styles: ["normal"],
-      weights: [800],
+      weights: [500, 800],
     },
     {
       provider: fontProviders.fontsource(),

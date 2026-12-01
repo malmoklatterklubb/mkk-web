@@ -9,7 +9,7 @@ const FIENTA_URL = "https://fienta.com";
 export type FientaEventCategory = {
   id: string;
   title: string;
-  searchString: string;
+  searchStrings: string[];
   color: CalendarColorKey;
 };
 
@@ -119,10 +119,12 @@ function parseEvent(
 
   const titles = translationTitles(value);
   const matches = categories.filter((category) => {
-    const searchString = normalized(category.searchString);
-    return (
-      searchString.length > 0 && titles.some((eventTitle) => eventTitle.includes(searchString))
-    );
+    return category.searchStrings.some((value) => {
+      const searchString = normalized(value);
+      return (
+        searchString.length > 0 && titles.some((eventTitle) => eventTitle.includes(searchString))
+      );
+    });
   });
   if (matches.length === 0) return undefined;
 

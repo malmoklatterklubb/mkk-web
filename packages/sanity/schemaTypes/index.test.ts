@@ -95,9 +95,9 @@ describe("schemaTypes", () => {
   });
 
   it("defines reusable categories for Fienta events", () => {
-    expect(fieldNames("eventCategory")).toEqual(["title", "searchString", "color"]);
+    expect(fieldNames("eventCategory")).toEqual(["title", "searchStrings", "color"]);
     expect(fieldType("eventCategory", "title")).toBe("internationalizedArrayString");
-    expect(fieldType("eventCategory", "searchString")).toBe("string");
+    expect(fieldType("eventCategory", "searchStrings")).toBe("array");
 
     const color = nestedField("eventCategory", "color");
     expect(color?.options?.list?.map(({ value }) => value)).toEqual([...calendarColorKeys]);

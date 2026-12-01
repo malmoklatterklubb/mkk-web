@@ -72,7 +72,7 @@ const PORTABLE_TEXT = `
         "categories": categories[]->{
           _id,
           title,
-          searchString,
+          searchStrings,
           color
         }
       },

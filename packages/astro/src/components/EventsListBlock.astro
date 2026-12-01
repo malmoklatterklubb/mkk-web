@@ -23,11 +23,12 @@ const categories = Array.isArray(node.categories)
         category === null ||
         !("_id" in category) ||
         !("title" in category) ||
-        !("searchString" in category) ||
+        !("searchStrings" in category) ||
         !("color" in category) ||
         typeof category._id !== "string" ||
         typeof category.title !== "string" ||
-        typeof category.searchString !== "string" ||
+        !Array.isArray(category.searchStrings) ||
+        !category.searchStrings.every((value) => typeof value === "string") ||
         !isCalendarColorKey(category.color)
       ) {
         return [];
@@ -37,7 +38,7 @@ const categories = Array.isArray(node.categories)
         {
           id: category._id,
           title: category.title,
-          searchString: category.searchString,
+          searchStrings: category.searchStrings,
           color: category.color,
         },
       ];
@@ -55,11 +56,13 @@ const text = resolveEventsListText(node, locale);
 ---
 
 <Section variant="news" inner="wide">
-  <div class="events-list">
+  <section class="events-list" aria-label={text.title}>
     <h2>{text.title}</h2>
     <p class="description">{text.description}</p>
     {result?.error ? (
-      <p>{locale === "en" ? "Could not load events." : "Kunde inte hämta evenemang."}</p>
+      <p role="alert">
+        {locale === "en" ? "Could not load events." : "Kunde inte hämta evenemang."}
+      </p>
     ) : events.length > 0 ? (
       <div class="grid">
         {events.map((event) => (
@@ -88,9 +91,9 @@ const text = resolveEventsListText(node, locale);
         ))}
       </div>
     ) : (
-      <p>{text.empty}</p>
+      <p role="status">{text.empty}</p>
     )}
-  </div>
+  </section>
 </Section>
 
 <style>

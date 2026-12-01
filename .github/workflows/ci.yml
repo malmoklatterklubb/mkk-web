@@ -25,5 +25,6 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm --filter @mkk-web/sanity test
+      - run: pnpm --filter @mkk-web/astro test:unit
       - run: pnpm --filter @mkk-web/sanity build
       - run: pnpm --filter @mkk-web/astro build

@@ -1,6 +1,6 @@
 import { TagIcon } from "@sanity/icons";
 import { calendarColorKeys } from "@mkk-web/shared";
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
 import { getLocalizedValue, hasLocalizedValue } from "../lib/localization";
 
 export const eventCategory = defineType({
@@ -16,11 +16,12 @@ export const eventCategory = defineType({
         rule.custom((value) => Boolean(hasLocalizedValue(value)) || "A Swedish title is required."),
     }),
     defineField({
-      name: "searchString",
-      title: "Title search string",
-      description: "Matches Fienta event titles case-insensitively.",
-      type: "string",
-      validation: (rule) => rule.required().min(1),
+      name: "searchStrings",
+      title: "Title search strings",
+      description: "Matches Fienta event titles case-insensitively. Add one or more strings.",
+      type: "array",
+      of: [defineArrayMember({ type: "string", validation: (rule) => rule.required() })],
+      validation: (rule) => rule.min(1).required().unique(),
     }),
     defineField({
       name: "color",
@@ -39,7 +40,7 @@ export const eventCategory = defineType({
   preview: {
     select: {
       title: "title",
-      subtitle: "searchString",
+      subtitle: "searchStrings.0",
     },
     prepare({ title, subtitle }) {
       return {

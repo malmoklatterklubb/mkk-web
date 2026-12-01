@@ -30,7 +30,7 @@ const events = result?.entries ?? [];
   <h2>{title ?? labels.heading}</h2>
   <div class="card">
     {result?.error ? (
-      <p>{labels.failed}</p>
+      <p role="alert">{labels.failed}</p>
     ) : events.length > 0 ? (
       <ul>
         {events.map((event) => {
@@ -55,7 +55,7 @@ const events = result?.entries ?? [];
         })}
       </ul>
     ) : (
-      <p>{labels.empty}</p>
+      <p role="status">{labels.empty}</p>
     )}
   </div>
 </section>

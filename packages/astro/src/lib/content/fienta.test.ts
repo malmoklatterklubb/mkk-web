@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fientaEventsLoader } from "./fienta";
 
 const categories = [
-  { id: "courses", title: "Courses", searchString: "kurs", color: "green" as const },
-  { id: "youth", title: "Youth", searchString: "ungdom", color: "violet" as const },
+  { id: "courses", title: "Courses", searchStrings: ["kurs", "workshop"], color: "green" as const },
+  { id: "youth", title: "Youth", searchStrings: ["junior", "ungdom"], color: "violet" as const },
 ];
 
 const payload = {

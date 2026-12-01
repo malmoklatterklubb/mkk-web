@@ -2,7 +2,7 @@
 @import "open-props/normalize/light";
 
 :root {
-  --font-body: var(--font-sans);
+  --font-body: var(--font-manrope);
   --font-display: var(--font-manrope);
 
   --white: #fff;
