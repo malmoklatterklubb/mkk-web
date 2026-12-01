@@ -38,7 +38,7 @@ Install dependencies with `pnpm install`.
 
 ## Deployment
 
-GitHub Actions runs CI for pull requests and direct pushes to `main`. On `main`, changes deploy `@mkk-web/astro` to Cloudflare Workers and `@mkk-web/sanity` to Sanity Studio only after CI succeeds, and only when their respective package paths change.
+GitHub Actions runs CI for pull requests to `main`. Changes merged into `main` deploy `@mkk-web/astro` to Cloudflare Workers and `@mkk-web/sanity` to Sanity Studio when their respective package paths change.
 
 Configure these GitHub Actions secrets before merging deployment changes:
 
