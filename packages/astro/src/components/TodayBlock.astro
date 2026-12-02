@@ -1,7 +1,11 @@
 ---
 import { getLiveCollection } from "astro:content";
 import type { TodayBlockLabels } from "@mkk-web/shared";
-import { formatCalendarTime, stockholmDayRange } from "../lib/content/presentation";
+import {
+  formatCalendarDay,
+  formatCalendarTime,
+  stockholmDayRange,
+} from "../lib/content/presentation";
 import type { ContentLocale } from "../lib/content/routes";
 
 interface Props {
@@ -32,28 +36,54 @@ const events = result?.entries ?? [];
     {result?.error ? (
       <p role="alert">{labels.failed}</p>
     ) : events.length > 0 ? (
-      <ul>
-        {events.map((event) => {
-          const start = event.data.start;
-          const end = event.data.end;
-          const timing = event.data.allDay
-            ? labels.allDay
-            : start.dateTime && end.dateTime
-              ? `${formatCalendarTime(start.dateTime, locale)}–${formatCalendarTime(end.dateTime, locale)}`
-              : undefined;
+      <>
+        {(() => {
+          const firstStart = events[0]?.data.start;
+          const dayValue = firstStart?.dateTime ?? firstStart?.date;
+          const day = dayValue ? formatCalendarDay(dayValue, locale) : undefined;
 
-          return (
-            <li>
-              <span
-                aria-hidden="true"
-                class:list={["event-dot", `event-dot--${event.data.color ?? "neutral"}`]}
-              />
-              {timing && <time datetime={start.dateTime ?? start.date}>{timing}</time>}
-              <strong>{event.data.title}</strong>
-            </li>
-          );
-        })}
-      </ul>
+          return day ? (
+            <header class="date-heading">
+              <span>{day.weekday}</span>
+              <time datetime={dayValue}>{day.date}</time>
+            </header>
+          ) : undefined;
+        })()}
+        <ul>
+          {events.map((event) => {
+            const start = event.data.start;
+            const end = event.data.end;
+            const timing = event.data.allDay
+              ? labels.allDay
+              : start.dateTime && end.dateTime
+                ? `${formatCalendarTime(start.dateTime, locale)}–${formatCalendarTime(end.dateTime, locale)}`
+                : undefined;
+            const isTitleOverridden =
+              event.data.originalTitle && event.data.originalTitle !== event.data.title;
+            const description = isTitleOverridden
+              ? [event.data.originalTitle, event.data.description].filter(Boolean).join(" - ")
+              : event.data.description;
+
+            return (
+              <li>
+                <time class="event-time" datetime={start.dateTime ?? start.date}>
+                  {timing}
+                </time>
+                <div class="event-content">
+                  <span
+                    aria-hidden="true"
+                    class:list={["event-dot", `event-dot--${event.data.color ?? "neutral"}`]}
+                  />
+                  <div>
+                    <strong>{event.data.title}</strong>
+                    {description && <span class="description">{description}</span>}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </>
     ) : (
       <p role="status">{labels.empty}</p>
     )}
@@ -70,6 +100,20 @@ const events = result?.entries ?? [];
     margin: 0 0 var(--size-4) 0;
   }
 
+  .date-heading {
+    display: flex;
+    gap: var(--size-2);
+    margin-bottom: var(--size-3);
+  }
+
+  .date-heading span {
+    font-weight: var(--font-weight-8);
+  }
+
+  .date-heading time {
+    color: var(--ink-muted);
+  }
+
   .card {
     background: var(--white);
     padding: var(--size-4) var(--size-6);
@@ -84,14 +128,42 @@ const events = result?.entries ?? [];
   }
 
   li {
-    align-items: baseline;
-    display: flex;
+    align-items: start;
+    display: grid;
     gap: var(--size-4);
+    grid-template-columns: minmax(7rem, max-content) 1fr;
     padding-block: var(--size-1);
   }
 
+  .event-time {
+    color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-size: var(--step-small);
+    padding-top: var(--size-1);
+    white-space: nowrap;
+  }
+
+  .event-content {
+    align-items: start;
+    display: grid;
+    gap: var(--size-3);
+    grid-template-columns: var(--size-2) 1fr;
+  }
+
+  .event-content strong,
+  .description {
+    display: block;
+  }
+
+  .description {
+    color: var(--ink-muted);
+    font-size: var(--step-small);
+    line-height: var(--leading-tight);
+    margin-top: var(--size-1);
+  }
+
   .event-dot {
-    align-self: center;
+    margin-top: var(--size-2);
     background: var(--event-neutral);
     border-radius: var(--radius-round);
     flex: 0 0 var(--size-2);
@@ -127,29 +199,18 @@ const events = result?.entries ?? [];
     background: var(--event-violet);
   }
 
-  time {
-    color: var(--ink-muted);
-    font-family: var(--font-body);
-    font-size: var(--step-small);
-    min-width: 7rem;
-  }
-
   p {
     color: var(--ink-muted);
   }
 
   @media (max-width: 30rem) {
     li {
-      align-items: flex-start;
-      display: grid;
-      gap: var(--size-1) var(--size-4);
-      grid-template-columns: var(--size-2) 1fr;
+      gap: var(--size-1);
+      grid-template-columns: 1fr;
     }
 
-    .event-dot {
-      align-self: start;
-      grid-row: 1 / span 2;
-      margin-top: var(--size-2);
+    .event-time {
+      padding-top: 0;
     }
   }
 </style>

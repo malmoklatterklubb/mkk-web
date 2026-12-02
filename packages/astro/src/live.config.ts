@@ -62,6 +62,7 @@ const news = defineLiveCollection({
 const calendarEvent = z.object({
   calendarFeed: z.string(),
   title: z.string(),
+  originalTitle: z.string().optional(),
   color: z.enum(colorKeys).optional(),
   description: z.string().optional(),
   location: z.string().optional(),

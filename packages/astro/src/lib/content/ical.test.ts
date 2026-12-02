@@ -56,7 +56,13 @@ describe("calendarEventsLoader", () => {
     expect(result.entries).toMatchObject([
       {
         id: "feed-1:booking-1",
-        data: { calendarFeed: "feed-1", allDay: false, color: "green", title: "Klättring" },
+        data: {
+          calendarFeed: "feed-1",
+          allDay: false,
+          color: "green",
+          title: "Klättring",
+          originalTitle: "Private booking",
+        },
       },
       {
         id: "feed-1:open-hours:20261129",
@@ -65,6 +71,7 @@ describe("calendarEventsLoader", () => {
           allDay: true,
           start: { date: "2026-11-29" },
           title: "Klättring",
+          originalTitle: "Open",
         },
       },
       {
@@ -74,6 +81,7 @@ describe("calendarEventsLoader", () => {
           allDay: true,
           start: { date: "2026-11-30" },
           title: "Klättring",
+          originalTitle: "Open",
         },
       },
     ]);

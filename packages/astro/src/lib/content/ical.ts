@@ -37,6 +37,7 @@ type CalendarDate = {
 export type CalendarEvent = {
   calendarFeed: string;
   title: string;
+  originalTitle?: string;
   color?: ColorKey;
   description?: string;
   location?: string;
@@ -115,6 +116,7 @@ function eventData(
   return {
     calendarFeed: feed.id,
     title: feed.displayTitle ?? event.summary,
+    ...(feed.displayTitle ? { originalTitle: event.summary } : {}),
     ...(feed.color ? { color: feed.color } : {}),
     ...(event.description ? { description: event.description } : {}),
     ...(event.location ? { location: event.location } : {}),

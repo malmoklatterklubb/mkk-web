@@ -1,6 +1,7 @@
 import { EVENTS_LIST_TEXT_DEFAULTS, TODAY_BLOCK_LABEL_DEFAULTS } from "@mkk-web/shared";
 import { describe, expect, it } from "vitest";
 import {
+  formatCalendarDay,
   formatCalendarTime,
   formatDate,
   formatTicketAvailability,
@@ -22,6 +23,17 @@ describe("formatDate", () => {
   it("formats calendar times in Stockholm time", () => {
     expect(formatCalendarTime("2026-06-14T05:39:00.000Z", "sv")).toBe("07:39");
     expect(formatCalendarTime("2026-12-14T05:39:00.000Z", "en")).toBe("06:39");
+  });
+
+  it("formats calendar days in Stockholm time for each supported locale", () => {
+    expect(formatCalendarDay("2026-12-02", "sv")).toEqual({
+      weekday: "onsdag",
+      date: "2 december 2026",
+    });
+    expect(formatCalendarDay("2026-12-02T23:30:00.000Z", "en")).toEqual({
+      weekday: "Thursday",
+      date: "3 December 2026",
+    });
   });
 
   it("uses Stockholm midnight on both sides of the daylight-saving transition", () => {

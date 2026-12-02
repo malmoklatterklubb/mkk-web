@@ -67,6 +67,27 @@ export function formatCalendarTime(value: string, locale: ContentLocale) {
   }).format(date);
 }
 
+export function formatCalendarDay(value: string, locale: ContentLocale) {
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00Z` : value);
+  if (Number.isNaN(date.valueOf())) return { weekday: value, date: value };
+
+  const formatter = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "sv-SE", {
+    timeZone: "Europe/Stockholm",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  const parts = formatter.formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+
+  return {
+    weekday: part("weekday"),
+    date: `${part("day")} ${part("month")} ${part("year")}`,
+  };
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
