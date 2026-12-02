@@ -57,7 +57,7 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--step-body);
-  font-weight: var(--font-weight-5);
+  font-weight: var(--font-weight-6);
   line-height: var(--leading-body);
   margin: 0;
 }
