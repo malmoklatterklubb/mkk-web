@@ -1,6 +1,6 @@
 ---
 type Variant = "plain" | "info" | "warning" | "success" | "today" | "calendar" | "news";
-type Inner = "prose" | "wide";
+type Inner = "full" | "prose" | "wide";
 
 interface Props {
   first?: boolean;
@@ -30,6 +30,10 @@ const { first = false, inner = "wide", variant = "plain" } = Astro.props;
 
   .section--prose.section--first {
     padding-top: 0;
+  }
+
+  .section--full {
+    padding-block: 0;
   }
 
   .section--plain {
@@ -69,4 +73,10 @@ const { first = false, inner = "wide", variant = "plain" } = Astro.props;
   .section__inner--prose {
     max-width: var(--content-prose-shell);
   }
+
+  .section__inner--full {
+    padding-inline: 0;
+    width: 100%;
+  }
+
 </style>

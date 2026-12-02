@@ -47,6 +47,11 @@ const components = {
       {group.node._type === "calendarBlock" && <CalendarBlock />}
       {group.node._type === "cta" && <CtaBlock node={group.node} />}
       {group.node._type === "eventsList" && <EventsListBlock node={group.node} />}
+      {group.node._type === "image" && (
+        <Section inner="full">
+          <PortableImage node={group.node} flush />
+        </Section>
+      )}
       {group.node._type === "mediaBlock" && <MediaBlock node={group.node} />}
       {group.node._type === "newsList" && <NewsListBlock node={group.node} />}
       {group.node._type === "todayBlock" && <TodayBlockIsland node={group.node} />}

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { groupPortableText } from "./portableText";
 
 describe("groupPortableText", () => {
-  it("keeps consecutive prose nodes together", () => {
+  it("breaks images out of prose", () => {
     const groups = groupPortableText([
       { _type: "block", style: "normal" },
       { _type: "image" },
@@ -10,10 +10,9 @@ describe("groupPortableText", () => {
     ]);
 
     expect(groups).toEqual([
-      {
-        kind: "prose",
-        nodes: [{ _type: "block", style: "normal" }, { _type: "image" }, { _type: "buttonGroup" }],
-      },
+      { kind: "prose", nodes: [{ _type: "block", style: "normal" }] },
+      { kind: "breakout", node: { _type: "image" } },
+      { kind: "prose", nodes: [{ _type: "buttonGroup" }] },
     ]);
   });
 

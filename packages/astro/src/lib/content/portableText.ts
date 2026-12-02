@@ -8,6 +8,7 @@ const breakoutTypes = new Set([
   "calendarBlock",
   "cta",
   "eventsList",
+  "image",
   "mediaBlock",
   "newsList",
   "todayBlock",
