@@ -170,8 +170,16 @@ describe("schemaTypes", () => {
     expect(fieldType("newsList", "postCount")).toBe("number");
     expect(fieldNames("buttonGroup")).toEqual(["buttons"]);
     expect(fieldType("buttonGroup", "buttons")).toBe("array");
-    expect(fieldNames("todayBlock")).toEqual(["title", "calendarFeeds", "labels"]);
+    expect(fieldNames("todayBlock")).toEqual([
+      "title",
+      "description",
+      "calendarFeeds",
+      "buttons",
+      "labels",
+    ]);
+    expect(fieldType("todayBlock", "description")).toBe("text");
     expect(fieldType("todayBlock", "calendarFeeds")).toBe("array");
+    expect(fieldType("todayBlock", "buttons")).toBe("array");
     expect(fieldNames("calendarBlock")).toEqual(["internal"]);
     expect(fieldNames("eventsList")).toEqual(["title", "description", "categories", "empty"]);
     expect(fieldType("eventsList", "title")).toBe("string");

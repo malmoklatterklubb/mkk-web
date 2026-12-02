@@ -308,11 +308,21 @@ export const todayBlock = defineType({
       type: "string",
     }),
     defineField({
+      name: "description",
+      type: "text",
+    }),
+    defineField({
       name: "calendarFeeds",
       title: "Calendar feeds",
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "calendarFeed" }] })],
       validation: (rule) => rule.min(1).required(),
+    }),
+    defineField({
+      name: "buttons",
+      title: "Buttons",
+      type: "array",
+      of: [defineArrayMember({ type: "buttonLink" })],
     }),
     defineField({
       name: "labels",

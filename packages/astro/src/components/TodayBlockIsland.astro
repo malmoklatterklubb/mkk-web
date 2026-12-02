@@ -11,6 +11,8 @@ interface Props {
 
 const { node } = Astro.props;
 const title = typeof node.title === "string" ? node.title : undefined;
+const description = typeof node.description === "string" ? node.description : undefined;
+const buttons = Array.isArray(node.buttons) ? node.buttons : [];
 const feedIds = Array.isArray(node.calendarFeeds)
   ? node.calendarFeeds.flatMap((feed) =>
       typeof feed === "object" && feed !== null && "_id" in feed && typeof feed._id === "string"
@@ -23,7 +25,21 @@ const labels = resolveTodayBlockLabels(node.labels, locale);
 ---
 
 <Section variant="today" inner="wide">
-  <TodayBlock title={title} feedIds={feedIds} locale={locale} labels={labels} server:defer>
-    <TodayBlockFallback slot="fallback" title={title ?? labels.heading} labels={labels} />
+  <TodayBlock
+    title={title}
+    description={description}
+    buttons={buttons}
+    feedIds={feedIds}
+    locale={locale}
+    labels={labels}
+    server:defer
+  >
+    <TodayBlockFallback
+      slot="fallback"
+      title={title ?? labels.heading}
+      description={description}
+      buttons={buttons}
+      labels={labels}
+    />
   </TodayBlock>
 </Section>

@@ -82,7 +82,11 @@ const PORTABLE_TEXT = `
       },
       _type == "todayBlock" => {
         ...,
-        "calendarFeeds": calendarFeeds[]->{_id}
+        "calendarFeeds": calendarFeeds[]->{_id},
+        buttons[]{
+          ...,
+          "destination": destination->{_type, slug}
+        }
       }
     }
   }

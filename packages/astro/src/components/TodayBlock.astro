@@ -7,15 +7,18 @@ import {
   stockholmDayRange,
 } from "../lib/content/presentation";
 import type { ContentLocale } from "../lib/content/routes";
+import ButtonGroup from "./ButtonGroup.astro";
 
 interface Props {
+  buttons?: Array<Record<string, unknown>>;
+  description?: string;
   title?: string;
   feedIds: string[];
   labels: TodayBlockLabels;
   locale: ContentLocale;
 }
 
-const { title, feedIds, labels, locale } = Astro.props;
+const { title, description, buttons = [], feedIds, labels, locale } = Astro.props;
 const result =
   feedIds.length > 0
     ? await getLiveCollection("calendarEvents", {
@@ -31,7 +34,8 @@ const events = result?.entries ?? [];
 ---
 
 <section class="today" aria-label={title ?? labels.heading}>
-  <h2>{title ?? labels.heading}</h2>
+  <h2 class="block-title">{title ?? labels.heading}</h2>
+  {description && <p class="block-description">{description}</p>}
   <div class="card">
     {result?.error ? (
       <p role="alert">{labels.failed}</p>
@@ -88,16 +92,32 @@ const events = result?.entries ?? [];
       <p role="status">{labels.empty}</p>
     )}
   </div>
+  <ButtonGroup node={{ buttons }} />
 </section>
 
 <style>
   .today {
+    align-items: start;
+    column-gap: var(--size-fluid-3);
+    display: grid;
+    grid-template-areas:
+      "heading calendar"
+      "description calendar"
+      "actions calendar";
+    grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.4fr);
     margin: var(--size-8) 0 var(--size-3);
     padding-left: var(--size-3);
+    row-gap: var(--size-3);
   }
 
-  h2 {
+  .block-title {
+    grid-area: heading;
     margin: 0 0 var(--size-4) 0;
+  }
+
+  .block-description {
+    grid-area: description;
+    margin: 0;
   }
 
   .date-heading {
@@ -115,6 +135,7 @@ const events = result?.entries ?? [];
   }
 
   .card {
+    grid-area: calendar;
     background: var(--white);
     padding: var(--size-4) var(--size-6);
     border-radius: var(--size-4);
@@ -203,7 +224,25 @@ const events = result?.entries ?? [];
     color: var(--ink-muted);
   }
 
+  .today :global(.buttons) {
+    grid-area: actions;
+    margin: 0;
+    margin-bottom: 0;
+  }
+
   @media (max-width: 30rem) {
+    .today {
+      column-gap: 0;
+      display: grid;
+      grid-template-areas:
+        "heading"
+        "calendar"
+        "description"
+        "actions";
+      grid-template-columns: 1fr;
+      row-gap: var(--size-3);
+    }
+
     li {
       gap: var(--size-1);
       grid-template-columns: 1fr;

@@ -1,31 +1,79 @@
 ---
 import type { TodayBlockLabels } from "@mkk-web/shared";
+import ButtonGroup from "./ButtonGroup.astro";
 
 interface Props {
+  buttons?: Array<Record<string, unknown>>;
+  description?: string;
   title: string;
   labels: TodayBlockLabels;
 }
 
-const { title, labels } = Astro.props;
+const { title, description, buttons = [], labels } = Astro.props;
 ---
 
 <section class="today" aria-busy="true" aria-label={title}>
-  <h2>{title}</h2>
-  <p>{labels.loading}</p>
+  <h2 class="block-title">{title}</h2>
+  <div class="loading-card">
+    <p>{labels.loading}</p>
+  </div>
+  {description && <p class="description">{description}</p>}
+  <ButtonGroup node={{ buttons }} />
 </section>
 
 <style>
   .today {
+    align-items: start;
+    column-gap: var(--size-fluid-8);
+    display: grid;
+    grid-template-areas:
+      "heading calendar"
+      "description calendar"
+      "actions calendar";
+    grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.4fr);
     margin: var(--size-8) 0 var(--size-3);
     padding-left: var(--size-3);
+    row-gap: var(--size-3);
   }
 
-  h2 {
+  .block-title {
+    grid-area: heading;
     margin: 0;
+  }
+
+  .loading-card {
+    grid-area: calendar;
+    background: var(--white);
+    border-radius: var(--size-4);
+    box-shadow: var(--shadow-1);
+    padding: var(--size-4) var(--size-6);
   }
 
   p {
     color: var(--ink-muted);
     margin: var(--size-4) 0 0;
+  }
+
+  .description {
+    grid-area: description;
+    margin: 0;
+  }
+
+  .today :global(.buttons) {
+    grid-area: actions;
+    margin: 0;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 30rem) {
+    .today {
+      column-gap: 0;
+      grid-template-areas:
+        "heading"
+        "calendar"
+        "description"
+        "actions";
+      grid-template-columns: 1fr;
+    }
   }
 </style>
