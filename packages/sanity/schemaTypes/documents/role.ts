@@ -30,8 +30,7 @@ export const role = defineType({
     defineField({
       name: "recruiting",
       title: "Recruiting",
-      description:
-        "Enable when the club is looking for more people in this role, even when the role already has members.",
+      description: "Enable when the club is recruiting for this role.",
       type: "boolean",
       initialValue: false,
     }),

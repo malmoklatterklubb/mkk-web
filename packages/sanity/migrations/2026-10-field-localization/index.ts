@@ -140,7 +140,6 @@ export default defineMigration({
     "config",
     "homePage",
     "page",
-    "person",
     "post",
     "role",
     "section",
@@ -184,11 +183,6 @@ export default defineMigration({
           value._type === "page" ? "featuredImage" : "mainImage",
           value._type === "page" ? value.featuredImage : value.mainImage,
         );
-      }
-
-      if (value._type === "person") {
-        pushLocalized(patches, "bio", value.bio);
-        pushLocalizedImageAlt(patches, "image", value.image);
       }
 
       if (value._type === "section") {

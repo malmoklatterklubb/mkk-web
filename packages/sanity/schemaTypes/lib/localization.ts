@@ -8,7 +8,6 @@ export const supportedLanguages = [
 export const localizedDocumentTypes = [
   "page",
   "post",
-  "person",
   "role",
   "section",
   "calendarFeed",

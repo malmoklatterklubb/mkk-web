@@ -1,6 +1,6 @@
 import { defineMigration, set } from "sanity/migrate";
 
-const documentTypes = ["homePage", "page", "person", "post", "role", "section", "siteSettings"];
+const documentTypes = ["homePage", "page", "post", "role", "section", "siteSettings"];
 
 export default defineMigration({
   title: "Migrate internationalized array values to language fields",

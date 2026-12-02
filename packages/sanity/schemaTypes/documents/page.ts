@@ -68,12 +68,6 @@ export const page = defineType({
       ],
     }),
     defineField({
-      name: "author",
-      title: "Author",
-      type: "reference",
-      to: [{ type: "person" }],
-    }),
-    defineField({
       name: "content",
       title: "Content",
       type: "internationalizedArrayPortableText",

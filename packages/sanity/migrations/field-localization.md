@@ -26,7 +26,6 @@ npx sanity migrations run 2026-10-field-localization --no-dry-run
 
 - Page, post, homepage, committee, and role visitor-facing copy.
 - Site title, site description, and navigation labels.
-- Person biographies.
 - SEO title, description, and image alternative text.
 - Image alternative text and captions in Portable Text.
 - Swedish route slugs, converted from `slug.current` to `slug.sv.current`.

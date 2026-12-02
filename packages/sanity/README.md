@@ -58,7 +58,6 @@ Content types are defined in `schemaTypes/`:
 | -------------- | ------------------------------------------------- |
 | `page`         | Generic content pages                             |
 | `post`         | News articles                                     |
-| `person`       | People involved in the club                       |
 | `section`      | Club sections, such as courses or IT              |
 | `role`         | Reusable roles, optionally belonging to a section |
 | `siteSettings` | Shared site configuration singleton               |

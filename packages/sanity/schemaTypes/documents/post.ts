@@ -30,12 +30,6 @@ export const post = defineType({
       type: "datetime",
     }),
     defineField({
-      name: "author",
-      title: "Author",
-      type: "reference",
-      to: [{ type: "person" }],
-    }),
-    defineField({
       name: "mainImage",
       title: "Main Image",
       type: "image",

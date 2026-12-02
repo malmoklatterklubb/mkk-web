@@ -11,6 +11,16 @@ minimumReleaseAgeExclude:
   - "@cloudflare/workers-utils@0.58.0"
   - miniflare@5.20261127.0-beta
   - wrangler@4.169.0
+  - "@sanity/access-ui@6.26.0"
+  - "@sanity/diff@6.26.0"
+  - "@sanity/id-utils@2.0.0"
+  - "@sanity/mutator@6.26.0"
+  - "@sanity/schema@6.26.0"
+  - "@sanity/types@6.26.0"
+  - "@sanity/util@6.26.0"
+  - "@sanity/validation@6.26.0"
+  - "@sanity/vision@6.26.0"
+  - sanity@6.26.0
 
 skills:
   dirs: []

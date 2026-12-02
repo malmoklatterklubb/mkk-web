@@ -18,6 +18,6 @@ After reviewing the generated patches, make a dataset export and run the migrati
 
 - Copy the current `config` values into the `siteSettings` singleton.
 - Create sections for IT-gruppen, Kursverksamhet, and Ledbygge.
-- Create roles separately and assign them to people. See [`section-role-model.md`](section-role-model.md).
+- Create roles separately. See [`section-role-model.md`](section-role-model.md).
 
 The legacy documents remain stored in the dataset until they are deliberately removed.

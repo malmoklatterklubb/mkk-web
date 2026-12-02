@@ -49,7 +49,6 @@ describe("schemaTypes", () => {
     expect(names).toEqual(
       expect.arrayContaining([
         "page",
-        "person",
         "post",
         "role",
         "section",
@@ -61,7 +60,7 @@ describe("schemaTypes", () => {
     );
   });
 
-  it("keeps organisation relationships on person roles only", () => {
+  it("keeps organisation definitions on roles and sections", () => {
     expect(names).not.toContain("activityArea");
     expect(names).not.toContain("activityAreaMember");
     expect(names).not.toContain("activityAreaRole");
@@ -73,14 +72,12 @@ describe("schemaTypes", () => {
       "recruiting",
       "sortOrder",
     ]);
-    expect(fieldNames("person")).toContain("roles");
   });
 
   it("uses field-level localized values for visitor-facing content", () => {
     expect(fieldType("page", "title")).toBe("internationalizedArrayString");
     expect(fieldType("page", "slug")).toBe("localeSlug");
     expect(fieldType("page", "content")).toBe("internationalizedArrayPortableText");
-    expect(fieldType("person", "bio")).toBe("internationalizedArrayText");
     expect(fieldType("section", "description")).toBe("internationalizedArrayPortableText");
     expect(fieldType("role", "title")).toBe("internationalizedArrayString");
     expect(fieldType("calendarFeed", "displayTitle")).toBe("internationalizedArrayString");

@@ -9,7 +9,6 @@ This repository contains the Sanity Studio schema. The Astro frontend lives in t
 | `siteSettings` | Singleton shared title, contact information, and navigation |
 | `page`         | General editorial pages                                     |
 | `post`         | News articles                                               |
-| `person`       | Reusable people records                                     |
 | `section`      | Club sections, such as courses or IT                        |
 | `role`         | Reusable roles, optionally belonging to a section           |
 
@@ -68,7 +67,7 @@ footerLinkGroups[]{
  coalesce(title[language == $language][0].value, title[language == "sv"][0].value)
 ```
 
-Images, references, person names, contact details, dates, roles, `recruiting`, sort order, and other structural fields are shared.
+Images, references, contact details, dates, roles, `recruiting`, sort order, and other structural fields are shared.
 
 ## Routing
 
@@ -88,25 +87,19 @@ When generating internal links and `hreflang` tags, use `slug.en.current` only w
 
 ## Organisation Queries
 
-Sections derive their roles and members through references. A section does not contain people or roles directly:
+Sections derive their roles through references. A section does not contain roles directly:
 
 ```groq
 *[_type == "section" && slug.sv.current == $slug][0]{
       "title": coalesce(title[language == $language][0].value, title[language == "sv"][0].value),
-  "description": coalesce(description[language == $language][0].value, description[language == "sv"][0].value),
-  "recruitmentInfo": coalesce(recruitmentInfo[language == $language][0].value, recruitmentInfo[language == "sv"][0].value),
-  "roles": *[_type == "role" && section._ref == ^._id] | order(sortOrder asc){
-    _id,
-    "title": coalesce(title[language == $language][0].value, title[language == "sv"][0].value),
     "description": coalesce(description[language == $language][0].value, description[language == "sv"][0].value),
-    recruiting,
-    "people": *[_type == "person" && ^._id in roles[]._ref] | order(name asc){
+    "recruitmentInfo": coalesce(recruitmentInfo[language == $language][0].value, recruitmentInfo[language == "sv"][0].value),
+    "roles": *[_type == "role" && section._ref == ^._id] | order(sortOrder asc){
       _id,
-      name,
-      bio,
-      image
+      "title": coalesce(title[language == $language][0].value, title[language == "sv"][0].value),
+      "description": coalesce(description[language == $language][0].value, description[language == "sv"][0].value),
+      recruiting
     }
-  }
 }
 ```
 
