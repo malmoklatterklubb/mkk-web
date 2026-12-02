@@ -31,6 +31,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @mkk-web/astro build
+        env:
+          FIENTA_API_KEY: ${{ secrets.FIENTA_API_KEY }}
       - run: pnpm --filter @mkk-web/astro run deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
