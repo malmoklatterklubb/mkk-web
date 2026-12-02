@@ -1,5 +1,5 @@
 import { TagIcon } from "@sanity/icons";
-import { calendarColorKeys } from "@mkk-web/shared";
+import { colorKeys, colorTitle } from "@mkk-web/shared";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { getLocalizedValue, hasLocalizedValue } from "../lib/localization";
 
@@ -27,8 +27,8 @@ export const eventCategory = defineType({
       name: "color",
       type: "string",
       options: {
-        list: calendarColorKeys.map((value) => ({
-          title: value.charAt(0).toUpperCase() + value.slice(1),
+        list: colorKeys.map((value) => ({
+          title: colorTitle(value),
           value,
         })),
         layout: "radio",

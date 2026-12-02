@@ -1,5 +1,5 @@
 ---
-import { isCalendarColorKey } from "@mkk-web/shared";
+import { isColorKey } from "@mkk-web/shared";
 import { getLiveCollection } from "astro:content";
 import {
   formatCalendarTime,
@@ -29,7 +29,7 @@ const categories = Array.isArray(node.categories)
         typeof category.title !== "string" ||
         !Array.isArray(category.searchStrings) ||
         !category.searchStrings.every((value) => typeof value === "string") ||
-        !isCalendarColorKey(category.color)
+        !isColorKey(category.color)
       ) {
         return [];
       }

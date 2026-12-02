@@ -1,4 +1,4 @@
-import { calendarColorKeys } from "@mkk-web/shared";
+import { colorKeys } from "@mkk-web/shared";
 import { FIENTA_API_KEY } from "astro:env/server";
 import { defineLiveCollection } from "astro:content";
 import { z } from "astro/zod";
@@ -62,7 +62,7 @@ const news = defineLiveCollection({
 const calendarEvent = z.object({
   calendarFeed: z.string(),
   title: z.string(),
-  color: z.enum(calendarColorKeys).optional(),
+  color: z.enum(colorKeys).optional(),
   description: z.string().optional(),
   location: z.string().optional(),
   url: z.string().optional(),
@@ -99,7 +99,7 @@ const fientaEvent = z.object({
     z.object({
       id: z.string(),
       title: z.string(),
-      color: z.enum(calendarColorKeys),
+      color: z.enum(colorKeys),
     }),
   ),
 });

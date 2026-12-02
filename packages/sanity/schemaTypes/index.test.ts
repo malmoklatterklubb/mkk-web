@@ -1,4 +1,4 @@
-import { calendarColorKeys } from "@mkk-web/shared";
+import { colorKeys, colorShadeKeys, colorTitle } from "@mkk-web/shared";
 import { describe, expect, it } from "vitest";
 import { schemaTypes } from "./index";
 
@@ -90,7 +90,7 @@ describe("schemaTypes", () => {
     const color = nestedField("calendarFeed", "color");
 
     expect(color?.type).toBe("string");
-    expect(color?.options?.list?.map(({ value }) => value)).toEqual([...calendarColorKeys]);
+    expect(color?.options?.list?.map(({ value }) => value)).toEqual([...colorKeys]);
     expect(color?.initialValue).toBe("blue");
   });
 
@@ -100,7 +100,7 @@ describe("schemaTypes", () => {
     expect(fieldType("eventCategory", "searchStrings")).toBe("array");
 
     const color = nestedField("eventCategory", "color");
-    expect(color?.options?.list?.map(({ value }) => value)).toEqual([...calendarColorKeys]);
+    expect(color?.options?.list?.map(({ value }) => value)).toEqual([...colorKeys]);
   });
 
   it("limits site navigation to pages with optional nested pages", () => {
@@ -145,9 +145,20 @@ describe("schemaTypes", () => {
   });
 
   it("defines the requested Portable Text block fields", () => {
-    expect(fieldNames("cta")).toEqual(["heading", "headingLevel", "content", "links", "type"]);
+    expect(fieldNames("cta")).toEqual([
+      "heading",
+      "headingLevel",
+      "content",
+      "links",
+      "background",
+    ]);
     expect(fieldType("cta", "heading")).toBe("string");
     expect(fieldType("cta", "content")).toBe("text");
+
+    const background = nestedField("cta", "background");
+    expect(background?.options?.list?.map(({ value }) => value)).toEqual([...colorShadeKeys(3)]);
+    expect(background?.options?.list?.map(({ title }) => title)).toEqual(colorKeys.map(colorTitle));
+    expect(background?.initialValue).toBe("yellow-3");
     expect(fieldNames("mediaBlock")).toEqual([
       "media",
       "heading",

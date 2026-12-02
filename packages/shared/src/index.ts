@@ -1,4 +1,12 @@
-export { calendarColorKeys, isCalendarColorKey, type CalendarColorKey } from "./calendarColors";
+export {
+  colorKeys,
+  colorShadeKeys,
+  colorTitle,
+  isColorKey,
+  isColorShadeKey,
+  type ColorKey,
+  type ColorShadeKey,
+} from "./colors";
 export {
   EVENTS_LIST_TEXT_DEFAULTS,
   eventsListTextKeys,

@@ -1,4 +1,4 @@
-import type { CalendarColorKey } from "@mkk-web/shared";
+import type { ColorKey } from "@mkk-web/shared";
 import type { LiveDataEntry } from "astro";
 import type { LiveLoader } from "astro/loaders";
 import type { Locale } from "./localization";
@@ -10,7 +10,7 @@ export type FientaEventCategory = {
   id: string;
   title: string;
   searchStrings: string[];
-  color: CalendarColorKey;
+  color: ColorKey;
 };
 
 export type FientaEvent = {

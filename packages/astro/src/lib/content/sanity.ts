@@ -1,4 +1,4 @@
-import { isCalendarColorKey } from "@mkk-web/shared";
+import { isColorKey } from "@mkk-web/shared";
 import type { LiveDataEntry } from "astro";
 import type { LiveLoader, Loader, LoaderContext } from "astro/loaders";
 import { sanityClient } from "sanity:client";
@@ -409,7 +409,7 @@ export async function getCalendarFeeds(locale: Locale): Promise<CalendarFeed[]> 
       {
         id: document._id,
         feedUrl: document.feedUrl,
-        ...(isCalendarColorKey(document.color) ? { color: document.color } : {}),
+        ...(isColorKey(document.color) ? { color: document.color } : {}),
         ...(typeof localized.displayTitle === "string"
           ? { displayTitle: localized.displayTitle }
           : {}),

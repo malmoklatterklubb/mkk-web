@@ -1,3 +1,4 @@
+import { colorShadeKeys, colorTitle, isColorShadeKey } from "@mkk-web/shared";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { LinkIcon } from "@sanity/icons";
 
@@ -138,30 +139,29 @@ export const cta = defineType({
       validation: (rule) => rule.min(1).required(),
     }),
     defineField({
-      name: "type",
-      title: "Type",
+      name: "background",
+      title: "Background",
       type: "string",
       options: {
-        list: [
-          { title: "Info", value: "info" },
-          { title: "Warning", value: "warning" },
-          { title: "Success", value: "success" },
-        ],
+        list: colorShadeKeys(3).map((value) => ({
+          title: colorTitle(value),
+          value,
+        })),
         layout: "radio",
       },
-      initialValue: "info",
+      initialValue: "yellow-3",
       validation: (rule) => rule.required(),
     }),
   ],
   preview: {
     select: {
       title: "heading",
-      type: "type",
+      background: "background",
     },
-    prepare({ title, type }) {
+    prepare({ title, background }) {
       return {
         title: title ?? "Untitled CTA",
-        subtitle: type ? `CTA: ${type}` : "CTA",
+        subtitle: isColorShadeKey(background, 3) ? `CTA: ${colorTitle(background)}` : "CTA",
       };
     },
   },
