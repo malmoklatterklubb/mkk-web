@@ -15,6 +15,7 @@ import PortableLink from "./PortableLink.astro";
 import PortableTable from "./PortableTable.astro";
 import Section from "./Section.astro";
 import SectionReference from "./SectionReference.astro";
+import TextBoxes from "./TextBoxes.astro";
 import TodayBlockIsland from "./TodayBlockIsland.astro";
 import YouTubeEmbed from "./YouTubeEmbed.astro";
 
@@ -71,6 +72,7 @@ const components = {
           <PortableTable node={group.node} />
         </Section>
       )}
+      {group.node._type === "textBoxes" && <TextBoxes node={group.node} />}
       {group.node._type === "youtubeVideo" && (
         <Section inner="wide">
           <YouTubeEmbed node={group.node} />

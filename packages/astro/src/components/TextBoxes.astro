@@ -1,0 +1,128 @@
+---
+import { isColorShadeKey } from "@mkk-web/shared";
+import { PortableText } from "astro-portabletext";
+import type { TypedObject } from "astro-portabletext/types";
+import ButtonGroup from "./ButtonGroup.astro";
+import PortableLink from "./PortableLink.astro";
+import Section from "./Section.astro";
+
+interface Props {
+  node: Record<string, unknown>;
+}
+
+type Button = {
+  destination?: unknown;
+  label?: unknown;
+  type?: unknown;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function buttons(value: unknown): Button[] {
+  return Array.isArray(value) ? value.filter(isRecord) : [];
+}
+
+function colour(value: unknown) {
+  return value === "neutral" || isColorShadeKey(value, 3) ? value : "neutral";
+}
+
+function background(value: unknown) {
+  const theme = colour(value);
+  return theme === "neutral" ? "var(--gray-2)" : `var(--${theme})`;
+}
+
+function headingLevel(value: unknown) {
+  return value === "h3" || value === "h4" ? value : "h2";
+}
+
+const { node } = Astro.props;
+const boxes = Array.isArray(node.boxes) ? node.boxes.filter(isRecord) : [];
+const components = { mark: { link: PortableLink } };
+const inner = boxes.length > 2 ? "wide" : "prose";
+---
+
+{boxes.length > 0 && (
+  <Section {inner}>
+    <div class="text-boxes">
+      {boxes.map((box) => {
+        const heading = typeof box.heading === "string" ? box.heading : undefined;
+        const level = headingLevel(box.headingLevel);
+        const boxButtons = buttons(box.buttons);
+
+        return (
+          <article class="text-box" style={`--text-box-background: ${background(box.colour)}`}>
+            {heading &&
+              (level === "h3" ? (
+                <h3>{heading}</h3>
+              ) : level === "h4" ? (
+                <h4>{heading}</h4>
+              ) : (
+                <h2>{heading}</h2>
+              ))}
+            <div class="text-box__body">
+              <PortableText
+                value={box.body as TypedObject[]}
+                {components}
+                onMissingComponent={false}
+              />
+            </div>
+            {boxButtons.length > 0 && (
+              <div class="text-box__buttons">
+                <ButtonGroup node={{ buttons: boxButtons }} />
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </Section>
+)}
+
+<style>
+  .text-boxes {
+    display: grid;
+    gap: var(--size-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .text-box {
+    background: var(--text-box-background);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--size-5);
+    border-radius: var(--size-6);
+  }
+
+  h2,
+  h3,
+  h4 {
+    font-size: var(--step-title);
+    margin: 0 0 var(--size-3);
+  }
+
+  .text-box__body :global(p),
+  .text-box__body :global(ul),
+  .text-box__body :global(ol) {
+    margin: var(--size-3) 0 0;
+  }
+
+  .text-box__body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .text-box__body :global(ul),
+  .text-box__body :global(ol) {
+    padding-inline-start: var(--size-5);
+  }
+
+  .text-box__buttons {
+    margin-top: auto;
+  }
+
+  .text-box__buttons :global(.buttons) {
+    margin-bottom: 0;
+  }
+</style>

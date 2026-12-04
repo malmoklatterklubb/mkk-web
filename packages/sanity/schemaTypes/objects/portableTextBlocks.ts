@@ -465,60 +465,7 @@ export const accordion = defineType({
             defineField({
               name: "content",
               title: "Content",
-              type: "array",
-              of: [
-                defineArrayMember({
-                  type: "block",
-                  styles: [
-                    { title: "Normal", value: "normal" },
-                    { title: "Heading 2", value: "h2" },
-                    { title: "Heading 3", value: "h3" },
-                    { title: "Heading 4", value: "h4" },
-                  ],
-                  marks: {
-                    decorators: [
-                      { title: "Strong", value: "strong" },
-                      { title: "Emphasis", value: "em" },
-                    ],
-                    annotations: [
-                      defineArrayMember({
-                        name: "link",
-                        type: "object",
-                        title: "Link",
-                        fields: [
-                          defineField({
-                            name: "linkType",
-                            title: "Link type",
-                            type: "string",
-                            options: {
-                              list: [
-                                { title: "Internal", value: "internal" },
-                                { title: "External", value: "external" },
-                              ],
-                              layout: "radio",
-                            },
-                            initialValue: "internal",
-                          }),
-                          defineField({
-                            name: "internalLink",
-                            title: "Internal link",
-                            type: "reference",
-                            to: [{ type: "page" }, { type: "post" }, { type: "section" }],
-                            hidden: ({ parent }) => parent?.linkType !== "internal",
-                          }),
-                          defineField({
-                            name: "externalUrl",
-                            title: "External URL",
-                            type: "url",
-                            hidden: ({ parent }) => parent?.linkType !== "external",
-                            validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
-                          }),
-                        ],
-                      }),
-                    ],
-                  },
-                }),
-              ],
+              type: "simpleText",
               validation: (rule) => rule.min(1).required(),
             }),
           ],
@@ -532,6 +479,92 @@ export const accordion = defineType({
   ],
   preview: {
     prepare: () => ({ title: "Accordion" }),
+  },
+});
+
+export const textBox = defineType({
+  name: "textBox",
+  title: "Text box",
+  type: "object",
+  fields: [
+    defineField({
+      name: "colour",
+      title: "Colour",
+      type: "string",
+      options: {
+        list: [
+          { title: "Neutral", value: "neutral" },
+          ...colorShadeKeys(3).map((value) => ({ title: colorTitle(value), value })),
+        ],
+        layout: "radio",
+      },
+      initialValue: "neutral",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "heading",
+      title: "Heading",
+      type: "string",
+    }),
+    defineField({
+      name: "headingLevel",
+      title: "Heading level",
+      type: "string",
+      options: {
+        list: [
+          { title: "Heading 2", value: "h2" },
+          { title: "Heading 3", value: "h3" },
+          { title: "Heading 4", value: "h4" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "h2",
+      hidden: ({ parent }) => !parent?.heading,
+    }),
+    defineField({
+      name: "body",
+      title: "Body",
+      type: "simpleText",
+      validation: (rule) => rule.min(1).required(),
+    }),
+    defineField({
+      name: "buttons",
+      title: "Buttons",
+      type: "array",
+      of: [defineArrayMember({ type: "buttonLink" })],
+    }),
+  ],
+  preview: {
+    select: { title: "heading", colour: "colour" },
+    prepare({ title, colour }) {
+      return {
+        title: title ?? "Text box",
+        subtitle:
+          colour === "neutral"
+            ? "Neutral"
+            : isColorShadeKey(colour, 3)
+              ? colorTitle(colour)
+              : undefined,
+      };
+    },
+  },
+});
+
+export const textBoxes = defineType({
+  name: "textBoxes",
+  title: "Text boxes",
+  type: "object",
+  fields: [
+    defineField({
+      name: "boxes",
+      title: "Text boxes",
+      type: "array",
+      of: [defineArrayMember({ type: "textBox" })],
+      validation: (rule) => rule.min(1).required(),
+    }),
+  ],
+  preview: {
+    prepare: () => ({ title: "Text boxes" }),
   },
 });
 

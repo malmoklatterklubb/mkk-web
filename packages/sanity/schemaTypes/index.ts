@@ -9,6 +9,7 @@ import { role } from "./documents/role";
 import { section } from "./documents/section";
 import { siteSettings } from "./documents/siteSettings";
 import { seo } from "./objects/seo";
+import { simpleText } from "./objects/simpleText";
 import { footerLinkGroup } from "./objects/footerLinkGroup";
 import {
   accordion,
@@ -22,6 +23,8 @@ import {
   eventsList,
   todayBlock,
   table,
+  textBox,
+  textBoxes,
   youtubeVideo,
 } from "./objects/portableTextBlocks";
 
@@ -45,10 +48,13 @@ export const schemaTypes = [
   calendarBlock,
   eventsList,
   table,
+  textBox,
+  textBoxes,
   youtubeVideo,
   localeSlug,
   role,
   section,
   siteSettings,
   seo,
+  simpleText,
 ];

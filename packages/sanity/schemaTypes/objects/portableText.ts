@@ -1,6 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { UsersIcon } from "@sanity/icons";
 import { getLocalizedValue } from "../lib/localization";
+import { simpleTextLinkAnnotation } from "./simpleText";
 
 function validateImageAlt(value: unknown, parent: unknown) {
   const hasAsset =
@@ -34,42 +35,7 @@ export const portableText = defineType({
           { title: "Strong", value: "strong" },
           { title: "Emphasis", value: "em" },
         ],
-        annotations: [
-          defineArrayMember({
-            name: "link",
-            type: "object",
-            title: "Link",
-            fields: [
-              defineField({
-                name: "linkType",
-                title: "Link Type",
-                type: "string",
-                options: {
-                  list: [
-                    { title: "Internal", value: "internal" },
-                    { title: "External", value: "external" },
-                  ],
-                  layout: "radio",
-                },
-                initialValue: "internal",
-              }),
-              defineField({
-                name: "internalLink",
-                title: "Internal Link",
-                type: "reference",
-                to: [{ type: "page" }, { type: "post" }, { type: "section" }],
-                hidden: ({ parent }) => parent?.linkType !== "internal",
-              }),
-              defineField({
-                name: "externalUrl",
-                title: "External URL",
-                type: "url",
-                hidden: ({ parent }) => parent?.linkType !== "external",
-                validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
-              }),
-            ],
-          }),
-        ],
+        annotations: [simpleTextLinkAnnotation()],
       },
     }),
     defineArrayMember({
@@ -115,6 +81,7 @@ export const portableText = defineType({
     }),
     defineArrayMember({ type: "youtubeVideo" }),
     defineArrayMember({ type: "accordion" }),
+    defineArrayMember({ type: "textBoxes" }),
     defineArrayMember({ type: "table" }),
     defineArrayMember({ type: "cta" }),
     defineArrayMember({ type: "mediaBlock" }),

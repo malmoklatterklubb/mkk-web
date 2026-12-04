@@ -14,6 +14,7 @@ const breakoutTypes = new Set([
   "newsList",
   "todayBlock",
   "table",
+  "textBoxes",
   "youtubeVideo",
 ]);
 

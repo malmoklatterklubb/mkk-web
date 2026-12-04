@@ -89,6 +89,23 @@ const PORTABLE_TEXT = `
           }
         }
       },
+      _type == "textBoxes" => {
+        ...,
+        boxes[]{
+          ...,
+          body[]{
+            ...,
+            markDefs[]{
+              ...,
+              "internalLink": internalLink->{_type, slug}
+            }
+          },
+          buttons[]{
+            ...,
+            "destination": destination->{_type, slug}
+          }
+        }
+      },
       _type == "sectionReference" => {
         ...,
         "section": section->{_id, _type, title, slug}

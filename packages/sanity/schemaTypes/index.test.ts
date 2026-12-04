@@ -30,6 +30,14 @@ describe("schemaTypes", () => {
     return type?.of?.map(({ type }) => type) ?? [];
   }
 
+  function blockStyles(typeName: string) {
+    const type = schemaTypes.find(({ name }) => name === typeName) as
+      | { of?: { type?: string; styles?: { value: string }[] }[] }
+      | undefined;
+
+    return type?.of?.find(({ type }) => type === "block")?.styles?.map(({ value }) => value) ?? [];
+  }
+
   type TestSchemaField = {
     name: string;
     type?: string;
@@ -154,6 +162,7 @@ describe("schemaTypes", () => {
         "calendarBlock",
         "eventsList",
         "table",
+        "textBoxes",
         "youtubeVideo",
       ]),
     );
@@ -204,6 +213,19 @@ describe("schemaTypes", () => {
     expect(fieldType("eventsList", "description")).toBe("text");
     expect(fieldType("eventsList", "categories")).toBe("array");
     expect(fieldType("eventsList", "empty")).toBe("string");
+    expect(fieldNames("textBoxes")).toEqual(["boxes"]);
+    expect(fieldType("textBoxes", "boxes")).toBe("array");
+    expect(fieldNames("textBox")).toEqual(["colour", "heading", "headingLevel", "body", "buttons"]);
+    expect(fieldType("textBox", "body")).toBe("simpleText");
+    expect(fieldType("textBox", "buttons")).toBe("array");
+    const textBoxColour = nestedField("textBox", "colour");
+    expect(textBoxColour?.initialValue).toBe("neutral");
+    expect(textBoxColour?.options?.list?.map(({ value }) => value)).toEqual([
+      "neutral",
+      ...colorShadeKeys(3),
+    ]);
+    expect(fieldType("accordion", "items")).toBe("array");
+    expect(blockStyles("simpleText")).toEqual(["normal"]);
   });
 
   it("stores editable plain labels on today blocks", () => {
