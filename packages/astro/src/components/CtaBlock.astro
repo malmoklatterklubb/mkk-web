@@ -18,7 +18,7 @@ const links = Array.isArray(node.links) ? node.links : [];
     <div class="cta">
       {heading && (node.headingLevel === "h3" ? <h3>{heading}</h3> : <h2>{heading}</h2>)}
       {content && <p>{content}</p>}
-      <ButtonGroup node={{ buttons: links }} />
+      <ButtonGroup node={{ buttons: links }} size="large" />
     </div>
   </div>
 </section>

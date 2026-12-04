@@ -10,9 +10,10 @@ type Button = {
 
 interface Props {
   node: { buttons?: Button[] };
+  size?: "small" | "default" | "large";
 }
 
-const { node } = Astro.props;
+const { node, size } = Astro.props;
 const locale = localeFromPath(Astro.url.pathname);
 const buttons = Array.isArray(node.buttons) ? node.buttons : [];
 ---
@@ -25,7 +26,17 @@ const buttons = Array.isArray(node.buttons) ? node.buttons : [];
       if (!label) return null;
 
       return href ? (
-        <a class:list={["button", { primary: button.type === "primary" }]} href={href}>
+        <a
+          class:list={[
+            "button",
+            {
+              primary: button.type === "primary",
+              small: size === "small",
+              large: size === "large",
+            },
+          ]}
+          href={href}
+        >
           {label}
         </a>
       ) : (
@@ -49,13 +60,21 @@ const buttons = Array.isArray(node.buttons) ? node.buttons : [];
     color: var(--ink);
     display: inline-block;
     font-family: var(--font-display);
-    font-size: var(--step-lead);
     font-weight: var(--font-weight-7);
-    padding: var(--size-2) var(--size-5);
+    padding: var(--size-2) var(--size-4);
     text-decoration: none;
   }
   .button:hover {
     backgroud: var(--gray-0);
+  }
+
+  .small {
+    font-size: var(--step-small);
+    padding: var(--size-1) var(--size-3);
+  }
+  .large {
+    font-size: var(--step-lead);
+    padding: var(--size-2) var(--size-5);
   }
 
   .primary {
