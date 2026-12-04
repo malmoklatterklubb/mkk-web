@@ -1,0 +1,55 @@
+---
+interface Props {
+  node: Record<string, unknown>;
+}
+
+function videoId(value: unknown) {
+  if (typeof value !== "string") return undefined;
+
+  try {
+    const url = new URL(value);
+    const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+    let id: string | undefined;
+
+    if (hostname === "youtu.be") {
+      id = url.pathname.split("/").at(1);
+    } else if (hostname === "youtube.com" || hostname.endsWith(".youtube.com")) {
+      const [, kind, pathId] = url.pathname.split("/");
+      id = kind === "watch" ? (url.searchParams.get("v") ?? undefined) : pathId;
+    }
+
+    return id && /^[\w-]{11}$/.test(id) ? id : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const { node } = Astro.props;
+const id = videoId(node.url);
+const title = typeof node.title === "string" ? node.title : "YouTube video";
+---
+
+{id && (
+  <div class="video">
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${id}`}
+      title={title}
+      loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+    ></iframe>
+  </div>
+)}
+
+<style>
+  .video {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+  }
+
+  iframe {
+    border: 0;
+    height: 100%;
+    width: 100%;
+  }
+</style>

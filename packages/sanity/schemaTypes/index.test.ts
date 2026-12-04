@@ -145,6 +145,7 @@ describe("schemaTypes", () => {
   it("allows the requested custom Portable Text blocks", () => {
     expect(arrayMemberTypes("portableText")).toEqual(
       expect.arrayContaining([
+        "accordion",
         "cta",
         "mediaBlock",
         "newsList",
@@ -152,6 +153,8 @@ describe("schemaTypes", () => {
         "todayBlock",
         "calendarBlock",
         "eventsList",
+        "table",
+        "youtubeVideo",
       ]),
     );
   });

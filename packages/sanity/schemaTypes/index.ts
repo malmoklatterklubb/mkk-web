@@ -11,6 +11,7 @@ import { siteSettings } from "./documents/siteSettings";
 import { seo } from "./objects/seo";
 import { footerLinkGroup } from "./objects/footerLinkGroup";
 import {
+  accordion,
   buttonGroup,
   buttonLink,
   calendarBlock,
@@ -21,6 +22,7 @@ import {
   eventsList,
   todayBlock,
   table,
+  youtubeVideo,
 } from "./objects/portableTextBlocks";
 
 export const schemaTypes = [
@@ -35,6 +37,7 @@ export const schemaTypes = [
   contentLink,
   buttonLink,
   cta,
+  accordion,
   mediaBlock,
   newsList,
   buttonGroup,
@@ -42,6 +45,7 @@ export const schemaTypes = [
   calendarBlock,
   eventsList,
   table,
+  youtubeVideo,
   localeSlug,
   role,
   section,

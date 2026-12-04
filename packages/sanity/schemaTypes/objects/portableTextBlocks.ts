@@ -1,6 +1,6 @@
 import { colorShadeKeys, colorTitle, isColorShadeKey } from "@mkk-web/shared";
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { LinkIcon } from "@sanity/icons";
+import { LinkIcon, PlayIcon } from "@sanity/icons";
 
 function validateImageAlt(value: unknown, parent: unknown) {
   const hasAsset =
@@ -389,6 +389,149 @@ export const eventsList = defineType({
         subtitle: `${count} categor${count === 1 ? "y" : "ies"}`,
       };
     },
+  },
+});
+
+function validateYouTubeUrl(value: unknown) {
+  if (typeof value !== "string") return "Add a YouTube URL.";
+
+  try {
+    const url = new URL(value);
+    const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+    const [, pathSegment, pathId] = url.pathname.split("/");
+    const id =
+      hostname === "youtu.be"
+        ? pathSegment
+        : hostname === "youtube.com" || hostname.endsWith(".youtube.com")
+          ? pathSegment === "watch"
+            ? (url.searchParams.get("v") ?? undefined)
+            : pathId
+          : undefined;
+
+    return id && /^[\w-]{11}$/.test(id) ? true : "Enter a valid YouTube video URL.";
+  } catch {
+    return "Enter a valid YouTube URL.";
+  }
+}
+
+export const youtubeVideo = defineType({
+  name: "youtubeVideo",
+  title: "YouTube video",
+  type: "object",
+  icon: PlayIcon,
+  fields: [
+    defineField({
+      name: "url",
+      title: "YouTube URL",
+      type: "url",
+      validation: (rule) => rule.required().custom(validateYouTubeUrl),
+    }),
+    defineField({
+      name: "title",
+      title: "Video title",
+      description: "Used as the video player's accessible label.",
+      type: "string",
+      validation: (rule) => rule.required(),
+    }),
+  ],
+  preview: {
+    select: { title: "title", subtitle: "url" },
+    prepare({ title, subtitle }) {
+      return { title: title ?? "YouTube video", subtitle };
+    },
+  },
+});
+
+export const accordion = defineType({
+  name: "accordion",
+  title: "Accordion",
+  type: "object",
+  fields: [
+    defineField({
+      name: "items",
+      title: "Items",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "accordionItem",
+          fields: [
+            defineField({
+              name: "title",
+              title: "Title",
+              type: "string",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "content",
+              title: "Content",
+              type: "array",
+              of: [
+                defineArrayMember({
+                  type: "block",
+                  styles: [
+                    { title: "Normal", value: "normal" },
+                    { title: "Heading 2", value: "h2" },
+                    { title: "Heading 3", value: "h3" },
+                    { title: "Heading 4", value: "h4" },
+                  ],
+                  marks: {
+                    decorators: [
+                      { title: "Strong", value: "strong" },
+                      { title: "Emphasis", value: "em" },
+                    ],
+                    annotations: [
+                      defineArrayMember({
+                        name: "link",
+                        type: "object",
+                        title: "Link",
+                        fields: [
+                          defineField({
+                            name: "linkType",
+                            title: "Link type",
+                            type: "string",
+                            options: {
+                              list: [
+                                { title: "Internal", value: "internal" },
+                                { title: "External", value: "external" },
+                              ],
+                              layout: "radio",
+                            },
+                            initialValue: "internal",
+                          }),
+                          defineField({
+                            name: "internalLink",
+                            title: "Internal link",
+                            type: "reference",
+                            to: [{ type: "page" }, { type: "post" }, { type: "section" }],
+                            hidden: ({ parent }) => parent?.linkType !== "internal",
+                          }),
+                          defineField({
+                            name: "externalUrl",
+                            title: "External URL",
+                            type: "url",
+                            hidden: ({ parent }) => parent?.linkType !== "external",
+                            validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
+                          }),
+                        ],
+                      }),
+                    ],
+                  },
+                }),
+              ],
+              validation: (rule) => rule.min(1).required(),
+            }),
+          ],
+          preview: {
+            select: { title: "title" },
+          },
+        }),
+      ],
+      validation: (rule) => rule.min(1).required(),
+    }),
+  ],
+  preview: {
+    prepare: () => ({ title: "Accordion" }),
   },
 });
 

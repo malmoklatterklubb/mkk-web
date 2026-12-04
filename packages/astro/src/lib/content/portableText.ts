@@ -5,6 +5,7 @@ export type PortableContentGroup =
   | { kind: "breakout"; node: PortableContentNode };
 
 const breakoutTypes = new Set([
+  "accordion",
   "calendarBlock",
   "cta",
   "eventsList",
@@ -12,6 +13,8 @@ const breakoutTypes = new Set([
   "mediaBlock",
   "newsList",
   "todayBlock",
+  "table",
+  "youtubeVideo",
 ]);
 
 function isRecord(value: unknown): value is PortableContentNode {

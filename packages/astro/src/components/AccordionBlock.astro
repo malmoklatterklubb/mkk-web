@@ -1,0 +1,99 @@
+---
+import { PortableText } from "astro-portabletext";
+import type { TypedObject } from "astro-portabletext/types";
+import PortableLink from "./PortableLink.astro";
+
+interface Props {
+  node: Record<string, unknown>;
+}
+
+type AccordionItem = {
+  content: unknown;
+  title: string;
+};
+
+const { node } = Astro.props;
+const items = Array.isArray(node.items)
+  ? node.items.flatMap((item): AccordionItem[] => {
+      if (
+        typeof item !== "object" ||
+        item === null ||
+        !("title" in item) ||
+        !("content" in item) ||
+        typeof item.title !== "string" ||
+        !Array.isArray(item.content)
+      ) {
+        return [];
+      }
+
+      return [{ title: item.title, content: item.content }];
+    })
+  : [];
+const components = { mark: { link: PortableLink } };
+---
+
+{items.length > 0 && (
+  <div class="accordion">
+    {items.map((item) => (
+      <details>
+        <summary>{item.title}</summary>
+        <div class="accordion__content">
+          <PortableText
+            value={item.content as TypedObject[]}
+            {components}
+            onMissingComponent={false}
+          />
+        </div>
+      </details>
+    ))}
+  </div>
+)}
+
+<style>
+  .accordion {
+    background: var(--white);
+    border-block: var(--border-size-1) solid var(--border-color);
+  }
+
+  details {
+    background: var(--white);
+    border-radius: 0;
+    padding-block: var(--size-3);
+    padding-inline: 0;
+  }
+
+  details + details {
+    border-block-start: var(--border-size-1) solid var(--border-color);
+  }
+
+  summary {
+    background: var(--white);
+    border-radius: 0;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-8);
+    margin: 0;
+    padding: 0;
+  }
+
+  details[open] > summary {
+    border-radius: 0;
+    margin-bottom: var(--size-2);
+  }
+
+  .accordion__content {
+    background: var(--white);
+  }
+
+  .accordion__content :global(p),
+  .accordion__content :global(ul),
+  .accordion__content :global(ol) {
+    margin: var(--size-3) 0 0;
+  }
+
+  .accordion__content :global(h2),
+  .accordion__content :global(h3),
+  .accordion__content :global(h4) {
+    margin: var(--size-5) 0 0;
+  }
+</style>

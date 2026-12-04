@@ -76,9 +76,38 @@ const PORTABLE_TEXT = `
           color
         }
       },
+      _type == "accordion" => {
+        ...,
+        items[]{
+          ...,
+          content[]{
+            ...,
+            markDefs[]{
+              ...,
+              "internalLink": internalLink->{_type, slug}
+            }
+          }
+        }
+      },
       _type == "sectionReference" => {
         ...,
         "section": section->{_id, _type, title, slug}
+      },
+      _type == "table" => {
+        ...,
+        rows[]{
+          ...,
+          cells[]{
+            ...,
+            value[]{
+              ...,
+              markDefs[]{
+                ...,
+                "internalLink": internalLink->{_type, slug}
+              }
+            }
+          }
+        }
       },
       _type == "todayBlock" => {
         ...,

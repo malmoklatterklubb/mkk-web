@@ -1,0 +1,123 @@
+---
+import { PortableText } from "astro-portabletext";
+import type { TypedObject } from "astro-portabletext/types";
+import PortableLink from "./PortableLink.astro";
+
+interface Props {
+  node: Record<string, unknown>;
+}
+
+type Cell = { value: unknown };
+type Row = { cells: Cell[] };
+
+function rowsFrom(value: unknown): Row[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((row): Row[] => {
+    if (typeof row !== "object" || row === null || !("cells" in row) || !Array.isArray(row.cells)) {
+      return [];
+    }
+
+    const cells = row.cells.flatMap((cell): Cell[] => {
+      if (typeof cell !== "object" || cell === null || !("value" in cell)) return [];
+      return [{ value: cell.value }];
+    });
+
+    return [{ cells }];
+  });
+}
+
+const { node } = Astro.props;
+const rows = rowsFrom(node.rows);
+const headerRows =
+  typeof node.headerRows === "number" && Number.isInteger(node.headerRows)
+    ? Math.min(Math.max(node.headerRows, 0), rows.length)
+    : 0;
+const components = { mark: { link: PortableLink } };
+---
+
+{rows.length > 0 && (
+  <div class="table-scroll">
+    <table>
+      {headerRows > 0 && (
+        <thead>
+          {rows.slice(0, headerRows).map((row) => (
+            <tr>
+              {row.cells.map((cell) => (
+                <th scope="col">
+                  <PortableText
+                    value={cell.value as TypedObject[]}
+                    {components}
+                    onMissingComponent={false}
+                  />
+                </th>
+              ))}
+            </tr>
+          ))}
+        </thead>
+      )}
+      <tbody>
+        {rows.slice(headerRows).map((row) => (
+          <tr>
+            {row.cells.map((cell) => (
+              <td>
+                <PortableText
+                  value={cell.value as TypedObject[]}
+                  {components}
+                  onMissingComponent={false}
+                />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+
+<style>
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    background: transparent;
+    border-collapse: collapse;
+    border-radius: 0;
+    min-width: 100%;
+    width: 100%;
+  }
+
+  th,
+  td {
+    background: transparent;
+    border: var(--border-size-1) solid var(--border-color);
+    border-radius: 0;
+    padding: var(--size-2) var(--size-3);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--surface-card);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-8);
+  }
+
+  thead tr:first-child th:first-child,
+  thead tr:first-child th:last-child,
+  tbody tr:last-child td:first-child,
+  tbody tr:last-child td:last-child {
+    border-radius: 0;
+  }
+
+  tbody tr:hover td,
+  tbody tr:nth-child(2n):hover td {
+    background: transparent;
+  }
+
+  th :global(p),
+  td :global(p) {
+    margin: 0;
+  }
+</style>
