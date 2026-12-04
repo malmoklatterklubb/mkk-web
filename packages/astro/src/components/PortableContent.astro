@@ -16,10 +16,11 @@ import SectionReference from "./SectionReference.astro";
 import TodayBlockIsland from "./TodayBlockIsland.astro";
 
 interface Props {
+  flushStart?: boolean;
   value?: unknown;
 }
 
-const { value } = Astro.props;
+const { flushStart = false, value } = Astro.props;
 const groups = groupPortableText(value);
 
 const components = {
@@ -35,7 +36,7 @@ const components = {
 
 {groups.map((group, index) =>
   group.kind === "prose" ? (
-    <Section first={index === 0} inner="prose">
+    <Section first={flushStart && index === 0} inner="prose">
       <div class:list={["prose", { "prose--first": index === 0 }]}>
         <PortableText
           value={group.nodes as unknown as TypedObject[]}

@@ -48,7 +48,10 @@ const hasImage = Boolean(sanityImageUrl(image, 1));
       <SanityImage value={image} alt={imageAlt} priority />
     </div>
   )}
-  <PortableContent value={content} />
+  <PortableContent
+    flushStart={Boolean(breadcrumbs || publishedAt || showTitle || summary)}
+    value={content}
+  />
 </article>
 
 <style>
