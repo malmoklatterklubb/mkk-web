@@ -14,6 +14,7 @@ interface Props {
   locale: ContentLocale;
   parent?: unknown;
   publishedAt?: string;
+  showTitle?: boolean;
   summary?: string;
   title: string;
 }
@@ -26,6 +27,7 @@ const {
   locale,
   parent,
   publishedAt,
+  showTitle = true,
   summary,
   title,
 } = Astro.props;
@@ -33,12 +35,14 @@ const hasImage = Boolean(sanityImageUrl(image, 1));
 ---
 
 <article>
-  <header class="document-header">
-    {breadcrumbs && <Breadcrumbs currentTitle={title} locale={locale} parent={parent} />}
-    {publishedAt && <time datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>}
-    <h1>{title}</h1>
-    {summary && <p class="summary">{summary}</p>}
-  </header>
+  {(breadcrumbs || publishedAt || showTitle || summary) && (
+    <header class="document-header">
+      {breadcrumbs && <Breadcrumbs currentTitle={title} locale={locale} parent={parent} />}
+      {publishedAt && <time datetime={publishedAt}>{formatDate(publishedAt, locale)}</time>}
+      {showTitle && <h1>{title}</h1>}
+      {summary && <p class="summary">{summary}</p>}
+    </header>
+  )}
   {hasImage && (
     <div class="document-image">
       <SanityImage value={image} alt={imageAlt} priority />

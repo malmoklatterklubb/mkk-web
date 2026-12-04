@@ -10,15 +10,15 @@ const locale = z.enum(["sv", "en"]);
 const localizedSlugs = z.object({ sv: z.string().nullish(), en: z.string().nullish() });
 const portableText = z.unknown();
 const sanityImage = z.record(z.string(), z.unknown()).nullish();
+const seo = z.object({ description: z.string().nullish() }).passthrough().nullish();
 
 const homePages = defineLiveCollection({
   loader: homePageLoader(),
   schema: z.object({
     locale,
     title: z.string(),
-    introduction: z.string().nullish(),
     content: portableText.nullish(),
-    seo: z.unknown().nullish(),
+    seo,
   }),
 });
 
@@ -30,7 +30,6 @@ const pages = defineLiveCollection({
     slug: z.string().nullish(),
     localizedSlugs: localizedSlugs.optional(),
     isHomePage: z.boolean().optional(),
-    introduction: z.string().nullish(),
     featuredImage: sanityImage,
     parent: z
       .object({
@@ -40,7 +39,7 @@ const pages = defineLiveCollection({
       })
       .nullish(),
     content: portableText.nullish(),
-    seo: z.unknown().nullish(),
+    seo,
   }),
 });
 

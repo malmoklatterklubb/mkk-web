@@ -12,6 +12,12 @@ For the CTA background update, run:
 npx sanity migrations run 2026-12-cta-background
 ```
 
+To move page titles and introductions into Portable Text, run:
+
+```sh
+npx sanity migrations run 2026-12-page-content-heading
+```
+
 After reviewing the generated patches, make a dataset export and run the migration with `--no-dry-run`.
 
 `config` to `siteSettings` and `volunteerGroup` to `section` cannot be changed by a content migration because Sanity document `_type` values are immutable. Recreate those documents in the revised Studio before deleting the old ones:

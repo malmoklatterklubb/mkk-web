@@ -1,5 +1,6 @@
 import { colorKeys, colorShadeKeys, colorTitle } from "@mkk-web/shared";
 import { describe, expect, it } from "vitest";
+import { validatePageContent } from "./documents/page";
 import { schemaTypes } from "./index";
 
 describe("schemaTypes", () => {
@@ -81,6 +82,20 @@ describe("schemaTypes", () => {
     expect(fieldType("section", "description")).toBe("internationalizedArrayPortableText");
     expect(fieldType("role", "title")).toBe("internationalizedArrayString");
     expect(fieldType("calendarFeed", "displayTitle")).toBe("internationalizedArrayString");
+  });
+
+  it("requires one leading H1 in each page content language", () => {
+    const h1 = { _type: "block", style: "h1" };
+    const paragraph = { _type: "block", style: "normal" };
+
+    expect(
+      validatePageContent([
+        { language: "sv", value: [h1, paragraph] },
+        { language: "en", value: [h1, paragraph] },
+      ]),
+    ).toBe(true);
+    expect(validatePageContent([{ language: "sv", value: [paragraph] }])).not.toBe(true);
+    expect(validatePageContent([{ language: "sv", value: [h1, h1] }])).not.toBe(true);
   });
 
   it("offers predefined event colors for calendar feeds", () => {

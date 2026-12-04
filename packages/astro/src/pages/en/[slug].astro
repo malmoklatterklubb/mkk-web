@@ -19,7 +19,7 @@ if (page?.isHomePage) return Astro.redirect("/en/", 308);
   locale="en"
   languageUrls={localizedContentPaths("page", page?.localizedSlugs)}
   title={page?.title ?? "Page not found"}
-  description={page?.introduction ?? undefined}
+  description={page?.seo?.description ?? undefined}
 >
   {page ? (
     <Document
@@ -27,7 +27,7 @@ if (page?.isHomePage) return Astro.redirect("/en/", 308);
       title={page.title}
       breadcrumbs
       parent={page.parent}
-      summary={page.introduction ?? undefined}
+      showTitle={false}
       image={page.featuredImage}
       imageAlt={sanityImageAlt(page.featuredImage)}
       content={page.content}

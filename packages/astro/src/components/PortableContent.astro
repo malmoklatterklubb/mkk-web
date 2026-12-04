@@ -9,6 +9,7 @@ import EventsListBlock from "./EventsListBlock.astro";
 import MediaBlock from "./MediaBlock.astro";
 import NewsListBlock from "./NewsListBlock.astro";
 import PortableImage from "./PortableImage.astro";
+import PortableLargeText from "./PortableLargeText.astro";
 import PortableLink from "./PortableLink.astro";
 import Section from "./Section.astro";
 import SectionReference from "./SectionReference.astro";
@@ -22,6 +23,7 @@ const { value } = Astro.props;
 const groups = groupPortableText(value);
 
 const components = {
+  block: { large: PortableLargeText },
   mark: { link: PortableLink },
   type: {
     buttonGroup: ButtonGroup,
@@ -63,6 +65,13 @@ const components = {
   .prose {
     margin-inline: auto;
     max-width: var(--content-prose);
+  }
+
+  .prose :global(h1) {
+    font-size: var(--step-display);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+    margin: 0;
   }
 
   .prose :global(h2),

@@ -19,7 +19,7 @@ if (page?.isHomePage) return Astro.redirect("/", 308);
   locale="sv"
   languageUrls={localizedContentPaths("page", page?.localizedSlugs)}
   title={page?.title ?? "Sidan hittades inte"}
-  description={page?.introduction ?? undefined}
+  description={page?.seo?.description ?? undefined}
 >
   {page ? (
     <Document
@@ -27,7 +27,7 @@ if (page?.isHomePage) return Astro.redirect("/", 308);
       title={page.title}
       breadcrumbs
       parent={page.parent}
-      summary={page.introduction ?? undefined}
+      showTitle={false}
       image={page.featuredImage}
       imageAlt={sanityImageAlt(page.featuredImage)}
       content={page.content}

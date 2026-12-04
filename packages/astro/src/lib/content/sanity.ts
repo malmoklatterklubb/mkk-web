@@ -97,7 +97,6 @@ const HOME_PAGE_FIELDS = `
   _updatedAt,
   title,
   slug,
-  introduction,
   ${PORTABLE_TEXT},
   seo
 `;
@@ -152,7 +151,6 @@ const PAGES_QUERY =
   _updatedAt,
   title,
   slug,
-  introduction,
   featuredImage,
   "parent": parent->{_id, _type, title, slug},
   ${PORTABLE_TEXT},
@@ -165,7 +163,6 @@ const PAGE_BY_SLUG_QUERY = defineQuery(`*[_type == "page" && slug[$locale].curre
   "isHomePage": _id == *[_id == "siteSettings"][0].homePage._ref,
   title,
   slug,
-  introduction,
   featuredImage,
   "parent": parent->{_id, _type, title, slug},
   ${PORTABLE_TEXT},

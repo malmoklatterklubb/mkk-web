@@ -16,15 +16,10 @@ const home = result.entry?.data;
   locale="en"
   languageUrls={{ sv: homePath("sv"), en: homePath("en") }}
   title={home?.title ?? "Malmö Climbing Club"}
-  description={home?.introduction ?? undefined}
+  description={home?.seo?.description ?? undefined}
 >
   {home ? (
-    <Document
-      locale="en"
-      title={home.title}
-      summary={home.introduction ?? undefined}
-      content={home.content}
-    />
+    <Document locale="en" title={home.title} showTitle={false} content={home.content} />
   ) : (
     <h1>
       {result.error && !isLiveEntryNotFound(result.error)
